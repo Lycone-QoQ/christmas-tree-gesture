@@ -156,6 +156,9 @@
   .gift-card .btnrow{justify-content:center;margin:0}
   @media (prefers-reduced-motion:reduce){ #santaFly .bob,#santaHint{animation:none} }
 
+  /* ---------- 手势特效层：半比心粉色爱心扩散 / 六六六彩虹糖豆 ---------- */
+  #fxLayer{position:fixed;inset:0;z-index:6;pointer-events:none}
+
   /* ---------- 积雪层 + 雪人提示 ---------- */
   #snowLayer{position:fixed;inset:0;z-index:4;pointer-events:none}
   #snowHint{position:fixed;z-index:6;transform:translate(-50%,-100%);padding:7px 14px;border-radius:999px;background:rgba(8,26,20,.88);border:1px solid rgba(190,230,255,.55);color:#eaf6ff;font-size:12.5px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s;animation:hintFloat 2.2s ease-in-out infinite;box-shadow:0 8px 22px rgba(0,0,0,.35)}
@@ -220,6 +223,7 @@
 <body class="gated">
 <div id="scene"></div>
 <canvas id="snowLayer" aria-hidden="true"></canvas>
+<canvas id="fxLayer" aria-hidden="true"></canvas>
 <div id="snowHint">❄ 雪积够啦 · 点雪球堆雪人！</div>
 <div id="ornLayer" aria-hidden="true"></div>
 <div id="helper" aria-hidden="true">
@@ -353,6 +357,16 @@
   </div>
 
   <div class="field">
+    <label>💗 新手势特效（无摄像头时用按钮模拟）</label>
+    <div class="btnrow" style="margin:0">
+      <button id="btnHeart">❤️ 比心 · 粒子聚成爱心</button>
+      <button id="btnHalfHeart">💗 半比心 · 粉色爱心扩散</button>
+      <button id="btn666">🌈 六六六 · 彩虹糖豆</button>
+    </div>
+    <p class="desc" style="margin:8px 0 0">摄像头识别：<b style="color:#ffe9b0">比心</b>＝拇指与食指指尖捏合、其余三指蜷起，保持住粒子就聚成爱心，松开恢复成树；<b style="color:#ffe9b0">半比心</b>＝单手拇指与食指张开成半个心的弧形（指尖不碰、其余蜷起）；<b style="color:#ffe9b0">六六六</b>＝只伸大拇指和小指、其余三指蜷起。你在下方训练区采过「比心 / 半比心 / 六六六」样本的，识别到对应名字也会触发同样的特效。</p>
+  </div>
+
+  <div class="field">
     <label for="trainLabel">🧠 手势训练（简化版）· 给当前姿势起个名，多摆几次点「采集样本」</label>
     <input type="text" id="trainLabel" maxlength="10" placeholder="例如：比心 / 点赞 / 剪刀手" />
     <div class="btnrow" style="margin-top:8px">
@@ -371,6 +385,9 @@
   <div class="chip" data-g="move"><b>↔ 移动 / 旋掌</b> 旋转视角</div>
   <div class="chip" data-g="ok"><b>👌 OK</b> 弹出文案</div>
   <div class="chip" data-g="peace"><b>✌ 比耶 / 剪刀手</b> 灯光变色（保持约半秒）</div>
+  <div class="chip" data-g="heart"><b>❤️ 比心</b> 粒子聚成爱心</div>
+  <div class="chip" data-g="halfheart"><b>💗 半比心</b> 粉色爱心扩散</div>
+  <div class="chip" data-g="six"><b>🤙 六六六</b> 彩虹糖豆</div>
   <div class="chip"><b>🎅 点圣诞老人</b> 抛礼盒 · <b>🎁 点礼盒</b> 开祝福</div>
   <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>悬停滚轮</b> 缩放雪人</div>
 </div>
@@ -462,7 +479,7 @@
   <div class="gate-card">
     <div class="star">✦</div>
     <h2>手势圣诞树</h2>
-    <p>一棵用粒子星光长成的圣诞树。<br>✊ 握拳它聚拢成型，🖐️ 张开手掌它漫天散开，<br>转动手掌带着它旋转，👌 比个 OK 弹出写给你的话，<br>✌ 比个耶（剪刀手）保持约半秒切换灯光颜色。<br>🎵 背景歌单共 7 首：Bobby Helms《Jingle Bell Rock》、《Santa Tell Me》、Sarah Kang &amp; Sam Ock《When It Snows》、Stevie Wonder《I Just Called to Say I Love You》、Wham!《Last Christmas》、Laufey《Have Yourself a Merry Little Christmas》、moon tang《Santa Baby》，自动轮播循环</p>
+    <p>一棵用粒子星光长成的圣诞树。<br>✊ 握拳它聚拢成型，🖐️ 张开手掌它漫天散开，<br>转动手掌带着它旋转，👌 比个 OK 弹出写给你的话，<br>✌ 比个耶（剪刀手）保持约半秒切换灯光颜色。<br>❤️ 拇指食指捏合比心，粒子汇聚成爱心；💗 半比心（拇指食指张开成弧）撒出粉色爱心；🤙 只伸拇指和小指比「六六六」，彩虹糖豆落满屏。<br>🎵 背景歌单共 7 首：Bobby Helms《Jingle Bell Rock》、《Santa Tell Me》、Sarah Kang &amp; Sam Ock《When It Snows》、Stevie Wonder《I Just Called to Say I Love You》、Wham!《Last Christmas》、Laufey《Have Yourself a Merry Little Christmas》、moon tang《Santa Baby》，自动轮播循环</p>
     <div class="btnrow">
       <button class="primary" id="btnEnterCam" style="min-height:46px;padding:10px 22px;font-size:15px">📷 开启摄像头进入</button>
       <button id="btnEnterMouse" style="min-height:46px;padding:10px 22px;font-size:15px">✋ 不用摄像头，先玩玩</button>
@@ -584,6 +601,23 @@ for (var i=0;i<COUNT;i++){
   else cTmp.copy(palette[3 + Math.floor(Math.random()*5)]);            // 彩灯点缀
   colors[i*3]=cTmp.r; colors[i*3+1]=cTmp.g; colors[i*3+2]=cTmp.b;
 }
+/* --- 比心形态：粒子汇聚成爱心（参数心形曲线填充） ---
+   曲线 x=16sin³t，y=13cost−5cos2t−2cos3t−cos4t；每个粒子取曲线上
+   一点，再向形心 (0,−1) 按随机比例收缩得到填充，z 给薄厚度，
+   整体缩放平移到树冠中心（高约 1.0–6.8，与树同框）。 */
+var heartPos = new Float32Array(COUNT*3);
+function heartPoint(out, idx){
+  var ht = Math.random()*Math.PI*2;
+  var s3 = Math.sin(ht);
+  var cx = 16*s3*s3*s3;
+  var cy = 13*Math.cos(ht) - 5*Math.cos(2*ht) - 2*Math.cos(3*ht) - Math.cos(4*ht);
+  var f = Math.random() < 0.34 ? 1 : (0.22 + 0.78*Math.sqrt(Math.random()));  // 三成在轮廓上、其余填充
+  var px = cx * f, py = -1 + (cy + 1) * f;
+  out[idx*3]   = px * 0.205;
+  out[idx*3+1] = py * 0.205 + 4.05;
+  out[idx*3+2] = (Math.random()-0.5) * 0.85 * (0.35 + 0.65*f);
+}
+for (var hi=0; hi<COUNT; hi++) heartPoint(heartPos, hi);
 var geo = new THREE.BufferGeometry();
 geo.setAttribute('position', new THREE.BufferAttribute(treePos.slice(), 3));
 geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -610,6 +644,8 @@ for (var li=0; li<LCOUNT; li++){
   lightColors[li*3]=cTmp.r; lightColors[li*3+1]=cTmp.g; lightColors[li*3+2]=cTmp.b;
   lightPhase[li] = Math.random()*6.28;
 }
+var lightHeart = new Float32Array(LCOUNT*3);
+for (var lhi=0; lhi<LCOUNT; lhi++) heartPoint(lightHeart, lhi);
 var lightGeo = new THREE.BufferGeometry();
 lightGeo.setAttribute('position', new THREE.BufferAttribute(lightTree.slice(), 3));
 lightGeo.setAttribute('color', new THREE.BufferAttribute(lightColors, 3));
@@ -1095,6 +1131,156 @@ function applyLightMode(){
   lightGeo.attributes.color.needsUpdate = true;
 }
 
+/* ---------------- 比心：粒子汇聚成爱心 ----------------
+   heartTarget=1 时动画循环把粒子位置从「树/散开」插值到 heartPos，
+   同时配色换成粉红系；回到 0 时用 applyLightMode 恢复当前灯光配色。
+   heartColorOn 防止每帧重复刷色。 */
+var heartFactor = 0, heartTarget = 0, heartColorOn = false;
+var HEART_SET = [0xff5e8a, 0xff7aa8, 0xff9ec2, 0xe83e6b, 0xffb3cd, 0xff3b6f, 0xff8fab, 0xffc2d4];
+function applyHeartColors(){
+  var arr = geo.attributes.color.array;
+  for (var i=0;i<COUNT;i++){
+    cTmp.setHex(HEART_SET[Math.floor(Math.random()*HEART_SET.length)]);
+    arr[i*3]=cTmp.r; arr[i*3+1]=cTmp.g; arr[i*3+2]=cTmp.b;
+  }
+  geo.attributes.color.needsUpdate = true;
+  var larr = lightGeo.attributes.color.array;
+  for (var j=0;j<LCOUNT;j++){
+    cTmp.setHex(HEART_SET[Math.floor(Math.random()*HEART_SET.length)]);
+    larr[j*3]=cTmp.r; larr[j*3+1]=cTmp.g; larr[j*3+2]=cTmp.b;
+  }
+  lightGeo.attributes.color.needsUpdate = true;
+}
+function setHeartTarget(on){
+  heartTarget = on ? 1 : 0;
+  if (on && !heartColorOn){ heartColorOn = true; applyHeartColors(); }
+  if (!on && heartColorOn){ heartColorOn = false; applyLightMode(); }
+}
+
+/* ---------------- 特效层：半比心粉色爱心扩散 / 六六六彩虹糖豆 ----------------
+   独立 2D canvas 盖在 3D 画面之上（pointer-events:none 不挡操作）。
+   半比心：大小不一的粉色系爱心从画面中心向四周扩散、边飞边转边淡出；
+   六六六：彩虹色糖豆从画面上方与中心撒出，带重力落下、在底部弹跳后淡出。 */
+var fxCanvas = $('fxLayer'), fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+var fxHearts = [], fxCandies = [], fxRunning = false, fxLastT = 0;
+var FX_PINKS = ['#ff5e8a','#ff7aa8','#ff9ec2','#ffb3cd','#ff3b6f','#ff8fab','#ffc2d4','#f78fb3'];
+var FX_RAINBOW = ['#ff4d4d','#ff8c42','#ffd93b','#6bcb77','#4d96ff','#9b5de5','#ff6b9d','#4ecdc4'];
+function fxResize(){
+  if (!fxCanvas) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  fxCanvas.width = Math.round(innerWidth * dpr); fxCanvas.height = Math.round(innerHeight * dpr);
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+if (fxCanvas){ fxResize(); addEventListener('resize', fxResize); }
+function drawHeartShape(g, s){
+  g.beginPath();
+  g.moveTo(0, s*0.34);
+  g.bezierCurveTo(0, s*0.08, -s*0.52, -s*0.18, -s*0.52, s*0.06);
+  g.bezierCurveTo(-s*0.52, s*0.34, -s*0.18, s*0.52, 0, s*0.78);
+  g.bezierCurveTo(s*0.18, s*0.52, s*0.52, s*0.34, s*0.52, s*0.06);
+  g.bezierCurveTo(s*0.52, -s*0.18, 0, s*0.08, 0, s*0.34);
+  g.closePath();
+}
+function spawnHeartBurst(){
+  if (!fxCtx) return;
+  var cx = innerWidth/2, cy = innerHeight*0.44;
+  var n = 46 + Math.floor(Math.random()*16);
+  for (var i=0;i<n;i++){
+    var a = Math.random()*Math.PI*2;
+    var sp = 90 + Math.random()*430;                       // 向四周扩散的速度，远近不一
+    fxHearts.push({
+      x: cx + (Math.random()-0.5)*36, y: cy + (Math.random()-0.5)*36,
+      vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 46,
+      s: 9 + Math.random()*40,                               // 大小不一：9–49px
+      rot: (Math.random()-0.5)*1.2, vr: (Math.random()-0.5)*2.4,
+      color: FX_PINKS[Math.floor(Math.random()*FX_PINKS.length)],
+      life: 0, ttl: 1.7 + Math.random()*1.1
+    });
+  }
+  startFxLoop();
+}
+function spawnCandyRain(){
+  if (!fxCtx) return;
+  var n = 54 + Math.floor(Math.random()*18);
+  for (var i=0;i<n;i++){
+    var fromTop = Math.random() < 0.62;
+    fxCandies.push({
+      x: fromTop ? Math.random()*innerWidth : innerWidth/2 + (Math.random()-0.5)*120,
+      y: fromTop ? -24 - Math.random()*innerHeight*0.35 : innerHeight*0.40,
+      vx: (Math.random()-0.5)*300, vy: fromTop ? 30 + Math.random()*90 : -(160 + Math.random()*260),
+      w: 13 + Math.random()*17, h: 8 + Math.random()*10,    // 糖豆大小不一
+      rot: Math.random()*Math.PI*2, vr: (Math.random()-0.5)*7,
+      color: FX_RAINBOW[Math.floor(Math.random()*FX_RAINBOW.length)],
+      life: 0, ttl: 3.1 + Math.random()*0.9, bounces: 0
+    });
+  }
+  startFxLoop();
+}
+function startFxLoop(){
+  if (fxRunning || !fxCtx) return;
+  fxRunning = true; fxLastT = performance.now();
+  requestAnimationFrame(fxStep);
+}
+function fxStep(now){
+  var dt = Math.min(0.04, (now - fxLastT)/1000 || 0.016); fxLastT = now;
+  fxCtx.clearRect(0, 0, innerWidth, innerHeight);
+  var floorY = (typeof window.__snowSurfaceY === 'function' && isFinite(window.__snowSurfaceY(innerWidth/2)))
+    ? window.__snowSurfaceY(innerWidth/2) : innerHeight - 54;
+  for (var i = fxHearts.length - 1; i >= 0; i--){
+    var h = fxHearts[i]; h.life += dt;
+    if (h.life >= h.ttl){ fxHearts.splice(i, 1); continue; }
+    h.vx *= (1 - 0.55*dt); h.vy = h.vy * (1 - 0.55*dt) - 26*dt;   // 阻尼扩散 + 轻轻上飘
+    h.x += h.vx*dt; h.y += h.vy*dt; h.rot += h.vr*dt;
+    var pr = h.life / h.ttl;
+    var alpha = pr < 0.12 ? pr/0.12 : 1 - Math.max(0, (pr - 0.45)/0.55);
+    var scale = 0.55 + 0.45*Math.min(1, h.life/0.22);
+    fxCtx.save();
+    fxCtx.translate(h.x, h.y); fxCtx.rotate(h.rot); fxCtx.scale(scale, scale);
+    fxCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    fxCtx.fillStyle = h.color;
+    drawHeartShape(fxCtx, h.s); fxCtx.fill();
+    fxCtx.globalAlpha *= 0.55; fxCtx.fillStyle = '#ffffff';
+    fxCtx.beginPath(); fxCtx.ellipse(-h.s*0.17, -h.s*0.02, h.s*0.10, h.s*0.06, -0.6, 0, 6.29); fxCtx.fill();
+    fxCtx.restore();
+  }
+  for (var j = fxCandies.length - 1; j >= 0; j--){
+    var c = fxCandies[j]; c.life += dt;
+    if (c.life >= c.ttl){ fxCandies.splice(j, 1); continue; }
+    c.vy += 760*dt;                                                // 重力
+    c.x += c.vx*dt; c.y += c.vy*dt; c.rot += c.vr*dt;
+    if (c.x < 10){ c.x = 10; c.vx = Math.abs(c.vx)*0.6; }
+    if (c.x > innerWidth - 10){ c.x = innerWidth - 10; c.vx = -Math.abs(c.vx)*0.6; }
+    if (c.y > floorY - c.h*0.5 && c.vy > 0){                       // 落到雪面弹跳
+      c.y = floorY - c.h*0.5;
+      if (c.vy > 130 && c.bounces < 3){ c.vy = -c.vy*0.42; c.vx *= 0.65; c.vr *= 0.5; c.bounces++; }
+      else { c.vy = 0; c.vx *= (1 - 4*dt); c.vr *= (1 - 4*dt); }
+    }
+    var fade = c.life > c.ttl - 0.7 ? Math.max(0, (c.ttl - c.life)/0.7) : 1;
+    fxCtx.save();
+    fxCtx.translate(c.x, c.y); fxCtx.rotate(c.rot);
+    fxCtx.globalAlpha = fade;
+    fxCtx.fillStyle = c.color;
+    fxCtx.beginPath(); fxCtx.ellipse(0, 0, c.w/2, c.h/2, 0, 0, 6.29); fxCtx.fill();
+    fxCtx.globalAlpha = fade * 0.65; fxCtx.fillStyle = '#ffffff';
+    fxCtx.beginPath(); fxCtx.ellipse(-c.w*0.16, -c.h*0.18, c.w*0.15, c.h*0.13, -0.5, 0, 6.29); fxCtx.fill();
+    fxCtx.restore();
+  }
+  fxCtx.globalAlpha = 1;
+  if (fxHearts.length || fxCandies.length) requestAnimationFrame(fxStep);
+  else { fxRunning = false; fxCtx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+/* 按钮 / 手势共用的触发入口 */
+function triggerHalfHeart(){
+  spawnHeartBurst();
+  setGesture('💗 半比心', '粉色爱心正从画面中心向四周扩散', 'halfheart');
+  setStatus('半比心识别成功 —— 粉色爱心从画面中心向四周扩散中 💗', true);
+}
+function trigger666(){
+  spawnCandyRain();
+  setGesture('🤙 六六六', '彩虹糖豆撒下来啦', 'six');
+  setStatus('六六六识别成功 —— 彩虹糖豆出现啦 🌈🍬', true);
+}
+
 /* ---------------- 散开重置：每次散开清空树上所有挂饰 ----------------
    触发点统一看 bloomTarget：张掌手势、散开按钮、滑杆都是改这个值，
    在动画循环里检测它越过散开阈值就执行一次清空；重新聚拢后再次
@@ -1122,38 +1308,59 @@ function animate(){
   bloom += (bloomTarget - bloom) * 0.055;
   if (bloomTarget > 0.55 && scatterResetArmed){ scatterResetArmed = false; resetTreeDecorations(); }
   if (bloomTarget < 0.35) scatterResetArmed = true;
+  heartFactor += (heartTarget - heartFactor) * 0.06;
+  if (heartFactor < 0.002 && heartTarget === 0) heartFactor = 0;
   rotY += (rotTarget - rotY) * 0.09 + spinVel;
   spinVel *= 0.94;
   treeScale += (scaleTarget - treeScale) * 0.06;
 
   var arr = posAttr.array;
   var wob = Math.sin(t*0.7)*0.05;
+  var hf = heartFactor;
+  var heartPulse = hf > 0.01 ? (1 + 0.035*Math.sin(t*3.4)*hf) : 1;   // 爱心成形后轻轻跳动
   for (var i=0;i<COUNT;i++){
-    arr[i*3]   = treePos[i*3]   + (scatPos[i*3]   - treePos[i*3])   * bloom;
-    arr[i*3+1] = treePos[i*3+1] + (scatPos[i*3+1] - treePos[i*3+1]) * bloom + Math.sin(t*1.3 + i)*0.02*(1+bloom*2);
-    arr[i*3+2] = treePos[i*3+2] + (scatPos[i*3+2] - treePos[i*3+2]) * bloom;
+    var bx = treePos[i*3]   + (scatPos[i*3]   - treePos[i*3])   * bloom;
+    var by = treePos[i*3+1] + (scatPos[i*3+1] - treePos[i*3+1]) * bloom + Math.sin(t*1.3 + i)*0.02*(1+bloom*2);
+    var bz = treePos[i*3+2] + (scatPos[i*3+2] - treePos[i*3+2]) * bloom;
+    if (hf > 0.001){
+      arr[i*3]   = bx + (heartPos[i*3]   * heartPulse - bx) * hf;
+      arr[i*3+1] = by + (heartPos[i*3+1] + (heartPos[i*3+1]-4.05)*(heartPulse-1) - by) * hf;
+      arr[i*3+2] = bz + (heartPos[i*3+2] - bz) * hf;
+    } else {
+      arr[i*3] = bx; arr[i*3+1] = by; arr[i*3+2] = bz;
+    }
   }
   posAttr.needsUpdate = true;
 
-  /* 彩灯层跟随聚拢/散开，并整体呼吸闪烁 */
+  /* 彩灯层跟随聚拢/散开，并整体呼吸闪烁；比心时同样汇聚成爱心 */
   var lArr = lightGeo.attributes.position.array;
   for (var li2=0; li2<LCOUNT; li2++){
-    lArr[li2*3]   = lightTree[li2*3]   + (lightScat[li2*3]   - lightTree[li2*3])   * bloom;
-    lArr[li2*3+1] = lightTree[li2*3+1] + (lightScat[li2*3+1] - lightTree[li2*3+1]) * bloom + Math.sin(t*1.3 + li2)*0.02*(1+bloom*2);
-    lArr[li2*3+2] = lightTree[li2*3+2] + (lightScat[li2*3+2] - lightTree[li2*3+2]) * bloom;
+    var lbx = lightTree[li2*3]   + (lightScat[li2*3]   - lightTree[li2*3])   * bloom;
+    var lby = lightTree[li2*3+1] + (lightScat[li2*3+1] - lightTree[li2*3+1]) * bloom + Math.sin(t*1.3 + li2)*0.02*(1+bloom*2);
+    var lbz = lightTree[li2*3+2] + (lightScat[li2*3+2] - lightTree[li2*3+2]) * bloom;
+    if (hf > 0.001){
+      lArr[li2*3]   = lbx + (lightHeart[li2*3]   * heartPulse - lbx) * hf;
+      lArr[li2*3+1] = lby + (lightHeart[li2*3+1] + (lightHeart[li2*3+1]-4.05)*(heartPulse-1) - lby) * hf;
+      lArr[li2*3+2] = lbz + (lightHeart[li2*3+2] - lbz) * hf;
+    } else {
+      lArr[li2*3] = lbx; lArr[li2*3+1] = lby; lArr[li2*3+2] = lbz;
+    }
   }
   lightGeo.attributes.position.needsUpdate = true;
   lightPoints.material.opacity = 0.78 + 0.22*Math.sin(t*2.6);
   lightPoints.material.size = 0.32 + 0.05*Math.sin(t*3.1);
-  garland.material.opacity = (bloom < 0.5 ? 0.65 + 0.3*Math.sin(t*2.2) : 0);
-  ornamentGroup.visible = bloom < 0.55;
-  halo.material.opacity = 0.13 + 0.04*Math.sin(t*1.4);
+  garland.material.opacity = (bloom < 0.5 ? 0.65 + 0.3*Math.sin(t*2.2) : 0) * (1 - hf);
+  ornamentGroup.visible = bloom < 0.55 && hf < 0.5;
+  /* 比心成形时藏起树干/树顶星/挂饰，只留粒子爱心本体 */
+  baseGroup.visible = hf < 0.5;
+  star.visible = hf < 0.5; starGlow.visible = hf < 0.5; starRod.visible = hf < 0.5;
+  halo.material.opacity = 0.13 + 0.04*Math.sin(t*1.4) + hf*0.10;
 
   treeGroup.rotation.y = rotY;
-  treeGroup.rotation.z = wob * 0.15;
+  treeGroup.rotation.z = wob * 0.15 * (1 - hf);
   var s = treeScale * (1 - bloom*0.08);
   treeGroup.scale.set(s, s, s);
-  photoGroup.visible = bloom < 0.55;
+  photoGroup.visible = bloom < 0.55 && hf < 0.5;
   photoSprites.forEach(function(sp){ sp.position.y += Math.sin(t*1.6 + sp.userData.phase)*0.0009; });
 
   star.rotation.y = t * 0.6;
@@ -1172,7 +1379,7 @@ function animate(){
   fallGeo.attributes.position.needsUpdate = true;
 
   /* 贴纸挂饰跟随聚拢/散开 + 轻轻摇摆 */
-  stickerGroup.visible = bloom < 0.55;
+  stickerGroup.visible = bloom < 0.55 && hf < 0.5;
   for (var si = 0; si < stickerSprites.length; si++){
     var st = stickerSprites[si];
     st.sp.position.set(
@@ -1264,6 +1471,30 @@ $('btnSpin').addEventListener('click', function(){ spinVel += 0.22; });
 $('btnLight').addEventListener('click', function(){ lightMode++; applyLightMode(); setGesture('✌ 比耶 · 剪刀手', '灯光配色已切换（按钮模拟）', 'peace'); setStatus('灯光配色已切换 —— 对着摄像头比耶（剪刀手）保持约半秒也能换', true); });
 $('bloomRange').addEventListener('input', function(e){ bloomTarget = e.target.value/100; });
 
+/* 新手势特效的按钮模拟：比心切换粒子爱心（再点一次恢复成树），
+   半比心 / 六六六点一次触发一次扩散 / 糖豆 */
+var heartBtnTimer = 0;
+$('btnHeart').addEventListener('click', function(){
+  clearTimeout(heartBtnTimer);
+  if (heartTarget === 1){
+    setHeartTarget(false);
+    setGesture('❤️ 比心', '粒子恢复成圣诞树', '');
+    setStatus('比心结束，粒子恢复成圣诞树 🎄', true);
+  } else {
+    setHeartTarget(true);
+    setGesture('❤️ 比心', '粒子正汇聚成爱心 · 保持中', 'heart');
+    setStatus('比心（按钮模拟）—— 粒子汇聚成爱心 ❤️ 约 4 秒后自动恢复，也可以再点一次立刻恢复', true);
+    heartBtnTimer = setTimeout(function(){
+      if (heartTarget === 1 && lastGesture !== 'heart'){
+        setHeartTarget(false);
+        setGesture('❤️ 比心', '粒子恢复成圣诞树', '');
+      }
+    }, 4200);
+  }
+});
+$('btnHalfHeart').addEventListener('click', function(){ triggerHalfHeart(); });
+$('btn666').addEventListener('click', function(){ trigger666(); });
+
 /* ---------------- 音乐：七首歌单自动轮播（播完自动切下一首，末尾回到第一首循环） ---------------- */
 var PLAYLIST = [
   { src:'assets/asset-83ecefd93aab.mp3', title:'Jingle Bell Rock' },
@@ -1348,6 +1579,8 @@ function setStatus(html, ok){
 ============================================================ */
 var video = $('camVideo'), camCanvas = $('camCanvas'), camCtx = camCanvas.getContext('2d');
 var handActive = false, lastGesture = '', okSince = 0, okFired = false, peaceCooldown = 0, peaceSince = 0, peaceFired = false;
+var halfSince = 0, halfFired = false, halfCooldown = 0, sixSince = 0, sixFired = false, sixCooldown = 0;
+var heartFromGesture = false;   // 粒子爱心是否由手势维持（松手/手离开画面时恢复成树；按钮模拟的不受影响）
 var prevPalmAngle = null, prevHandX = null;
 var trainSamples = [];   // {label, vec:[63]}
 var currentVec = null;
@@ -1387,6 +1620,48 @@ function isPeaceGesture(lm, f){
   if (!(palm > 1e-6)) return false;
   var spread = dist(lm[8], lm[12]) / palm;
   return f.ratios[0] > 1.03 && f.ratios[1] > 1.03 && f.ratios[2] < 1.10 && f.ratios[3] < 1.10 && spread > 0.22;
+}
+/* ❤️ 比心（手指比心）：拇指指尖(4)与食指指尖(8)捏合贴近，其余三指蜷起。
+   与 OK 的区别：OK 是中/无名/小指伸直，比心是这三指蜷起，所以不会串。
+   距离按手掌大小（腕→中指根）归一化，手离镜头远近都不影响判定。 */
+function isFingerHeart(lm, f){
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+  var palm = dist(lm[0], lm[9]);
+  if (!(palm > 1e-6)) return false;
+  var tip = dist(lm[4], lm[8]) / palm;
+  return tip < 0.30 && !f.fingers[1] && !f.fingers[2] && !f.fingers[3];
+}
+/* 💗 半比心：单手拇指与食指张开成半个心的弧形——指尖分开（不捏合）、
+   食指弯曲成弧（指尖没有完全伸直、也没有完全蜷回），其余三指蜷起，
+   拇指伸出。与比心的区别只在指尖距离与食指弯曲程度：捏合=比心，
+   张开成弧=半比心。 */
+function isHalfHeart(lm, f){
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+  var palm = dist(lm[0], lm[9]);
+  if (!(palm > 1e-6)) return false;
+  var tip = dist(lm[4], lm[8]) / palm;
+  if (tip < 0.38 || tip > 1.05) return false;                 // 太近是比心、太远是普通张手
+  if (f.fingers[1] || f.fingers[2] || f.fingers[3]) return false;
+  if (!f.thumb) return false;
+  if (!f.ratios) return false;
+  return f.ratios[0] > 0.86 && f.ratios[0] < 1.14;            // 食指半弯成弧，没伸直也没蜷到底
+}
+/* 🤙 六六六：只伸大拇指 + 小指，其余三指（食/中/无名）蜷起——
+   就是打电话/「六」的手势。主判据之外加比值兜底，手指略弯也能认。 */
+function is666Gesture(lm, f){
+  if (f.thumb && f.fingers[3] && !f.fingers[0] && !f.fingers[1] && !f.fingers[2]) return true;
+  if (!f.ratios || !f.thumb) return false;
+  return f.ratios[3] > 1.04 && f.ratios[0] < 1.10 && f.ratios[1] < 1.10 && f.ratios[2] < 1.10;
+}
+/* 训练标签 → 新手势特效的映射：用户在训练区采过「比心 / 半比心 /
+   六六六」样本时，识别到对应名字直接触发同名特效（先判半比心，
+   因为它也含「比心」二字）。返回 'heart' | 'half' | 'six' | null */
+function trainedFxKind(label){
+  if (!label) return null;
+  if (label.indexOf('半比心') >= 0 || label.indexOf('半心') >= 0) return 'half';
+  if (label.indexOf('六六六') >= 0 || label.indexOf('666') >= 0) return 'six';
+  if (label.indexOf('比心') >= 0 || label.indexOf('爱心') >= 0) return 'heart';
+  return null;
 }
 function handVector(lm){
   var w = lm[0], v = [];
@@ -1445,9 +1720,40 @@ function onResults(results){
        这正是「比耶识别不出来、灯光不变色」的原因。现在提到计数分支之前、
        不受训练匹配拦截，保持约 0.3 秒触发一次换色，同一次手势不重复触发。 */
     var isPeace = isPeaceGesture(lm, f);
-    /* 训练匹配优先（OK 与比耶除外，避免把内置手势吞掉） */
+    /* 新手势：比心 / 半比心 / 六六六——内置几何判定 + 训练标签映射两条路，
+       任一命中都算；排在训练通用分支之前，避免被训练匹配吞掉效果 */
     var trained = classifyTrained(vec);
-    if (trained && !isOK && !isPeace){
+    var trainedFx = trained ? trainedFxKind(trained.label) : null;
+    var effHeart = isFingerHeart(lm, f) || trainedFx === 'heart';
+    var effHalf = !effHeart && (isHalfHeart(lm, f) || trainedFx === 'half');
+    var effSix = !effHeart && !effHalf && (is666Gesture(lm, f) || trainedFx === 'six');
+    if (!effHalf){ halfSince = 0; halfFired = false; }
+    if (!effSix){ sixSince = 0; sixFired = false; }
+    if (!effHeart && heartFromGesture){ heartFromGesture = false; setHeartTarget(false); }
+    if (effHeart){
+      heartFromGesture = true;
+      if (heartTarget !== 1) setHeartTarget(true);
+      setGesture('❤️ 比心', '粒子正汇聚成爱心 · 松开手恢复成树', 'heart');
+      lastGesture = 'heart'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
+    } else if (effHalf){
+      if (!halfSince) halfSince = now;
+      if (!halfFired && now > halfCooldown && now - halfSince > 280){
+        halfFired = true; halfCooldown = now + 1700;
+        triggerHalfHeart();
+      } else {
+        setGesture('💗 半比心', halfFired ? '粉色爱心扩散中 · 放下手再比一次' : '识别到了！保持一下，粉色爱心马上扩散…', 'halfheart');
+      }
+      lastGesture = 'halfheart'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
+    } else if (effSix){
+      if (!sixSince) sixSince = now;
+      if (!sixFired && now > sixCooldown && now - sixSince > 280){
+        sixFired = true; sixCooldown = now + 1700;
+        trigger666();
+      } else {
+        setGesture('🤙 六六六', sixFired ? '彩虹糖豆撒下啦 · 放下手再比一次' : '识别到了！保持一下，彩虹糖豆马上来…', 'six');
+      }
+      lastGesture = 'six'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
+    } else if (trained && !isOK && !isPeace){
       setGesture('🧠 ' + trained.label, '训练识别 · 相似度 ' + Math.max(0, Math.round((1 - trained.dist/0.9)*100)) + '%', '');
       lastGesture = 'trained'; peaceSince = 0; peaceFired = false;
     } else if (isOK){
@@ -1485,6 +1791,8 @@ function onResults(results){
     handActive = false; currentVec = null;
     $('btnTrain').disabled = true;
     prevPalmAngle = null; prevHandX = null; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
+    halfSince = 0; halfFired = false; sixSince = 0; sixFired = false;
+    if (heartFromGesture){ heartFromGesture = false; setHeartTarget(false); }
     if (lastGesture !== 'none'){ setGesture('未检测到手', '把手放进画面，或用鼠标拖动旋转', ''); lastGesture = 'none'; }
   }
   camCtx.restore();
@@ -1622,6 +1930,29 @@ function floorFor(x, w, self){
   }
   return floor;
 }
+/* 某落点的堆高：地面（积雪面）到该处堆顶的距离，0 = 完全空位 */
+function stackHeightAt(x, w, self){
+  return groundBase(x + w / 2) - floorFor(x, w, self);
+}
+/* 优先落到空位：当前落点已经堆高时，在左右约 6 个身位内找堆得
+   最矮的候选点（同高选最近的）；只有明显更空（矮 6px 以上）才挪，
+   实在没空位才留在原地叠。落点因此铺满树下地面，而不是一柱叠高。 */
+function findDispersedX(x, w, self){
+  var cur = stackHeightAt(x, w, self);
+  if (cur < 8) return x;
+  var bestX = x, bestH = cur, bestD = 1e9;
+  var steps = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+  for (var si = 0; si < steps.length; si++){
+    var cand = x + steps[si] * w * 0.92;
+    cand = Math.max(2, Math.min(innerWidth - w - 2, cand));
+    var h = stackHeightAt(cand, w, self);
+    var d = Math.abs(cand - x);
+    if (h < bestH - 1 || (Math.abs(h - bestH) <= 1 && d < bestD && h < cur)){
+      if (h < bestH || Math.abs(h - bestH) <= 1){ bestX = cand; bestH = h; bestD = d; }
+    }
+  }
+  return (cur - bestH >= 6) ? bestX : x;
+}
 /* 找到正下方支撑这个礼盒的那一个（用于落稳时对齐、堆出塔形） */
 function supportFor(x, w){
   var floor = groundBase(x + w / 2), sup = null;
@@ -1680,12 +2011,19 @@ function paintGift(g){
 }
 function tossGifts(n, spread){
   var sp = sackPos();
+  var dirSpread = spread || 1;
   for (var i = 0; i < n; i++){
     (function(k){
       setTimeout(function(){
-        spawnGift(sp.x + (Math.random() * 26 - 13), sp.y + (Math.random() * 10 - 5),
-                  (Math.random() * 300 - 150) * (spread || 1),
-                  -(190 + Math.random() * 170));
+        /* 扇形抛撒：同一批礼盒按序号分到从左到右的不同方向扇区，
+           每只再加随机扰动——水平初速度最高约 ±460（旧版只有 ±150），
+           出手点也沿扇区横向错开，落点因此铺满树下整片地面，
+           而不是都从老人正下方一个点直直掉下去叠成一柱。 */
+        var sector = n > 1 ? (k / (n - 1)) * 2 - 1 : (Math.random() * 2 - 1);   // -1..1
+        var vx = (sector * (250 + Math.random() * 150) + (Math.random() * 170 - 85)) * dirSpread;
+        spawnGift(sp.x + sector * 52 + (Math.random() * 22 - 11), sp.y + (Math.random() * 10 - 5),
+                  vx,
+                  -(215 + Math.random() * 215));
       }, k * 90);
     })(i);
   }
@@ -1799,12 +2137,14 @@ function stepFlight(now){
     f.lastSpark = now;
     sparkle(flyX + 20 * flyS + Math.random() * 40, flyY + (120 + Math.random() * 50) * flyS);
   }
-  /* 沿途撒礼盒：飞过头顶时陆续送下 */
-  [0.34, 0.48, 0.60, 0.72, 0.84].forEach(function(mark){
+  /* 沿途撒礼盒：飞过头顶时陆续送下，每只按序号朝不同方向甩出，
+     不再全从同一点垂直掉落 */
+  [0.34, 0.48, 0.60, 0.72, 0.84].forEach(function(mark, dropIdx){
     if (t > mark && !f.dropped[mark]){
       f.dropped[mark] = true;
       var sp = sackPos();
-      spawnGift(sp.x, sp.y, (Math.random() * 60 - 30), 30);
+      var dvx = (dropIdx - 2) * (85 + Math.random() * 45) + (Math.random() * 50 - 25);
+      spawnGift(sp.x + (dropIdx - 2) * 16, sp.y, dvx, 30);
     }
   });
   if (t >= 1){
@@ -1839,8 +2179,25 @@ function loop(now){
     var floor = floorFor(g.x, g.w) - g.h;
     if (g.y >= floor){
       g.y = floor;
-      if (g.vy > 170){ g.vy = -g.vy * 0.32; g.vx *= 0.55; g.vr *= 0.4; }
+      if (g.vy > 170){
+        g.vy = -g.vy * 0.32; g.vr *= 0.4;
+        /* 弹跳时再随机横向踢一脚，落点继续散开，不回原地叠 */
+        g.vx = g.vx * 0.55 + (Math.random() * 150 - 75);
+      }
       else {
+        /* 落稳前先找空位：正落在一摞礼盒上、且附近有明显更空的
+           位置时，不在这里叠高——顺着堆面滑向空位、再自然落下
+           去（本帧不落稳，带着朝空位的速度继续掉），地面铺满了
+           才留在原地往上叠 */
+        var dispX = findDispersedX(g.x, g.w, null);
+        if (dispX !== g.x){
+          g.vx = (dispX - g.x) * 2.2;
+          g.x += (dispX - g.x) * 0.35;
+          g.vy = Math.min(g.vy, 30);
+          g.y -= 2;
+          paintGift(g);
+          continue;
+        }
         g.landed = true; g.vx = 0; g.vy = 0; g.vr = 0;
         g.rot = Math.round(g.rot / 12) * 12 % 24 - 6;
         /* 落在别的礼盒上时向支撑中心微微对齐，堆起来更像礼盒塔 */
