@@ -101,8 +101,22 @@
 
   /* ---------- 净屏模式 ---------- */
   body.clean .panel,body.clean .topbar,body.clean .guide,body.clean .cam-wrap{opacity:0;pointer-events:none}
-  .exit-clean{position:fixed;right:16px;bottom:16px;z-index:10;display:none;background:rgba(6,22,17,.6)}
+  .exit-clean{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:13;display:none;min-height:52px;padding:13px 22px;font-size:15px;font-weight:700;background:rgba(6,22,17,.85);border:1px solid var(--gold);color:#ffe9b0;box-shadow:0 12px 30px rgba(0,0,0,.55)}
   body.clean .exit-clean{display:inline-flex}
+  /* 净屏入口：常驻画面右下角的金色大按钮（像网页的缩小/收起键），不用再去面板里翻 */
+  .clean-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;min-height:52px;padding:13px 22px;border-radius:999px;background:linear-gradient(180deg,#f6d789,#dfae4e);color:#2a1c05;border:1px solid rgba(255,233,176,.85);font-size:15px;font-weight:800;letter-spacing:.06em;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .clean-fab:hover{background:linear-gradient(180deg,#ffe49a,#eec25e)}
+  body.clean .clean-fab,body.gated .clean-fab{display:none}
+  /* 面板右上角的收起键（— / ＋）：点一下把控制台收成一条，像窗口最小化 */
+  .panel-min-btn{position:absolute;top:10px;right:10px;width:36px;min-height:32px;padding:0;justify-content:center;border-radius:10px;font-size:16px;font-weight:700;line-height:1;z-index:2}
+  .panel h2{padding-right:44px}
+  .panel.min>*:not(h2):not(.panel-min-btn){display:none!important}
+
+  /* ---------- 摄像头打不开时的醒目提示卡（手机上也能看清） ---------- */
+  #camToast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;width:min(92vw,440px);display:none;background:linear-gradient(180deg,rgba(22,52,39,.97),rgba(8,26,19,.97));border:1px solid var(--gold-dim);border-radius:16px;padding:16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  #camToast.show{display:block;animation:fadeIn .3s ease}
+  #camToast p{margin:0 0 12px;font-size:13.5px;line-height:1.8;color:var(--ink)}
+  #camToast .btnrow{justify-content:flex-end;margin:0}
 
   /* ---------- 启动遮罩 ---------- */
   .gate{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background-color:#020806;background:radial-gradient(ellipse at 50% 42%,#0d2b24,#020806 72%)}
@@ -335,13 +349,18 @@
   @media (prefers-reduced-motion:reduce){ .helper-bob,.tgo{animation:none} }
 
   @media (max-width:760px){
-    .panel{left:10px;right:10px;top:auto;bottom:64px;width:auto;max-height:44dvh;padding:13px}
+    .panel{left:10px;right:10px;top:auto;bottom:76px;width:auto;max-height:42dvh;padding:13px}
     .cam-wrap{width:128px;top:12px;right:12px}
     .cam-box{width:128px;height:96px}
     .topbar{padding:12px 12px 0}
     .title p{letter-spacing:.16em;font-size:11px}
     .cam-tag{display:none}
     .guide{display:none}
+    .clean-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:50px;padding:12px 20px}
+    .exit-clean{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+    #camToast{top:64px}
+    .gate{padding:14px;overflow-y:auto}
+    .gate-card p{font-size:12.5px;line-height:1.75}
   }
 </style>
 </head>
@@ -437,7 +456,16 @@
   <div class="cam-tag">摄像头画面仅在本机浏览器处理</div>
 </div>
 
+<div id="camToast" role="alert">
+  <p id="camToastText"></p>
+  <div class="btnrow">
+    <button class="primary" id="btnCamRetry">🔄 重试摄像头</button>
+    <button id="btnCamSkip">✋ 不用摄像头</button>
+  </div>
+</div>
+
 <aside class="panel" id="panel">
+  <button class="panel-min-btn" id="btnPanelMin" title="收起面板" aria-label="收起面板">—</button>
   <h2>🎄 控制台<span class="ver-badge small">版本 sata2</span></h2>
   <p class="desc">开启摄像头后，对着镜头做手势就能操控这棵树。没有摄像头也没关系，下面的按钮和滑杆都能玩。</p>
 
@@ -679,6 +707,7 @@
 
 <audio id="bgmAudio" src="assets/asset-83ecefd93aab.mp3" preload="auto"></audio>
 
+<button class="clean-fab" id="btnCleanFab">🌌 净屏观赏</button>
 <button class="exit-clean" id="btnExitClean">✕ 退出净屏</button>
 
 <div class="gate" id="gate">
@@ -691,7 +720,7 @@
       <button class="primary" id="btnEnterCam" style="min-height:46px;padding:10px 22px;font-size:15px">📷 开启摄像头进入</button>
       <button id="btnEnterMouse" style="min-height:46px;padding:10px 22px;font-size:15px">✋ 不用摄像头，先玩玩</button>
     </div>
-    <p class="tiny">摄像头画面只在你自己的浏览器里识别，不会上传。<br>手机请用 Safari / Chrome 打开并允许摄像头权限。</p>
+    <p class="tiny">摄像头画面只在你自己的浏览器里识别，不会上传。<br>手机请用 Safari / Chrome 打开并允许摄像头权限；<br>在微信或 App 里打开时摄像头可能被拦截，请点右上角菜单选「在浏览器打开」。</p>
   </div>
 </div>
 
@@ -2025,7 +2054,24 @@ $('blessing').addEventListener('click', function(e){ if (e.target === $('blessin
 function setClean(on){ document.body.classList.toggle('clean', on); if (on) hideBlessing(); }
 $('btnClean').addEventListener('click', function(){ setClean(true); });
 $('btnClean2').addEventListener('click', function(){ setClean(true); });
+$('btnCleanFab').addEventListener('click', function(){ setClean(true); });
 $('btnExitClean').addEventListener('click', function(){ setClean(false); });
+
+/* 面板右上角收起键：把控制台收成只剩标题一条（像窗口最小化），
+   手机上腾出画面看树和礼盒；再点一下展开 */
+$('btnPanelMin').addEventListener('click', function(){
+  var min = $('panel').classList.toggle('min');
+  this.textContent = min ? '＋' : '—';
+  this.title = min ? '展开面板' : '收起面板';
+  this.setAttribute('aria-label', this.title);
+});
+/* 手机上控制台默认收起成一条：先完整看到树和落到底部的礼盒，
+   要调设置时点面板右上角的 ＋ 展开（桌面端保持展开不变） */
+if (innerWidth <= 760){
+  $('panel').classList.add('min');
+  var bm0 = $('btnPanelMin');
+  bm0.textContent = '＋'; bm0.title = '展开面板'; bm0.setAttribute('aria-label', '展开面板');
+}
 
 /* 形态按钮 + 滑杆 */
 $('btnGather').addEventListener('click', function(){ bloomTarget = 0; $('bloomRange').value = 0; });
@@ -2423,35 +2469,126 @@ function onResults(results){
   camCtx.restore();
 }
 
-var hands = null, camObj = null, camStarted = false;
+var hands = null, camObj = null, camStarted = false, camStarting = false;
+var manualStream = null, manualLoop = false;
+
+/* 摄像头打不开时，把原因翻成人话弹出一张醒目提示卡（带重试按钮），
+   不再只在面板角落里留一行小字——手机上那行字根本看不见 */
+function showCamToast(msg){
+  var t = $('camToast'); if (!t) return;
+  $('camToastText').textContent = msg;
+  t.classList.add('show');
+}
+function hideCamToast(){ var t = $('camToast'); if (t) t.classList.remove('show'); }
+function camErrorMessage(err){
+  var name = err && err.name ? String(err.name) : '';
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError')
+    return '摄像头权限被拒绝了。请点浏览器地址栏旁的「🔒 / 权限」图标，把摄像头设为「允许」，再点下面的「重试摄像头」；iPhone 还要确认「设置 → Safari → 摄像头」没有被关掉。';
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError')
+    return '没有找到可用的摄像头。可以先点「不用摄像头」，用按钮和滑杆一样能玩。';
+  if (name === 'NotReadableError' || name === 'TrackStartError')
+    return '摄像头正被别的 App 占用（相机、微信视频等），先把它们关掉，再点「重试摄像头」。';
+  return '摄像头没打开' + (name ? '（' + name + '）' : '') + '。请确认是用 Safari / Chrome 打开的页面、并允许了摄像头权限，再点「重试摄像头」；也可以先点「不用摄像头」玩。';
+}
+function camFail(err){
+  camStarted = false; camStarting = false;
+  var msg = camErrorMessage(err);
+  setStatus('摄像头开启失败 —— ' + msg, false);
+  showCamToast(msg);
+  $('btnCam').textContent = '📷 开启摄像头识别';
+  $('btnCam').classList.remove('on');
+  setGesture('摄像头未开启', '看上方提示重试，或用左侧按钮游玩', '');
+}
+function camOk(){
+  camStarted = true; camStarting = false;
+  hideCamToast();
+  setStatus('摄像头已开启，手势识别中 —— 画面只在本机处理', true);
+  setGesture('把手伸到镜头前', '握拳 / 张掌 / 旋掌 / OK 试试', '');
+  $('btnCam').textContent = '📷 摄像头识别中';
+  $('btnCam').classList.add('on');
+}
+function ensureHands(){
+  if (hands) return;
+  hands = new window.Hands({ locateFile: function(file){ return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + file; } });
+  hands.setOptions({ maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.5, minTrackingConfidence:0.45 });
+  hands.onResults(onResults);
+}
+/* 方式二：自己调 getUserMedia（明确要前置摄像头）再逐帧送检。
+   MediaPipe 的 Camera 工具在手机 Safari / 部分安卓浏览器上经常
+   卡住或直接失败，这条路更稳，所以方式一失败或超时就自动落到这里 */
+function startManualStream(){
+  return navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
+  }).then(function(stream){
+    manualStream = stream;
+    video.srcObject = stream;
+    var p = video.play(); if (p && p.catch) p.catch(function(){});
+    manualLoop = true;
+    var sending = false;
+    (function pump(){
+      if (!manualLoop) return;
+      requestAnimationFrame(pump);
+      if (sending || video.readyState < 2 || !hands) return;
+      sending = true;
+      hands.send({ image: video }).then(function(){ sending = false; }, function(){ sending = false; });
+    })();
+    camOk();
+  });
+}
 function startCamera(){
-  if (camStarted) return;
-  if (!window.Hands || !window.Camera){
-    setStatus('手势库加载失败（网络问题），可用鼠标 / 按钮游玩', false);
+  if (camStarted || camStarting) return;
+  if (!window.Hands){
+    var m0 = '手势识别库没加载出来（多半是网络问题）。刷新页面再试，或先点「不用摄像头」玩。';
+    setStatus(m0, false); showCamToast(m0);
     return;
   }
-  try {
-    hands = new window.Hands({ locateFile: function(file){ return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + file; } });
-    hands.setOptions({ maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.5, minTrackingConfidence:0.45 });
-    hands.onResults(onResults);
-    camObj = new window.Camera(video, {
-      onFrame: function(){ return hands.send({ image: video }); },
-      width: 320, height: 240
-    });
-    camObj.start().then(function(){
-      camStarted = true;
-      setStatus('摄像头已开启，手势识别中 —— 画面只在本机处理', true);
-      setGesture('把手伸到镜头前', '握拳 / 张掌 / 旋掌 / OK 试试', '');
-      $('btnCam').textContent = '📷 摄像头识别中';
-      $('btnCam').classList.add('on');
-    }).catch(function(){
-      setStatus('摄像头开启失败：请检查权限，或改用鼠标 / 按钮游玩', false);
-    });
-  } catch(err){
-    setStatus('摄像头开启失败：' + err.message, false);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    var m1 = '当前打开方式不支持摄像头：如果你是在微信或某个 App 里面打开的，请点右上角「···」选「在浏览器打开」（Safari / Chrome），再回来开摄像头。也可以先点「不用摄像头」玩。';
+    setStatus(m1, false); showCamToast(m1);
+    return;
   }
+  if (window.isSecureContext === false){
+    var m2 = '当前页面不是安全连接（HTTPS），浏览器不允许开摄像头。请用 https 链接打开本页再试，或先点「不用摄像头」玩。';
+    setStatus(m2, false); showCamToast(m2);
+    return;
+  }
+  camStarting = true;
+  setStatus('正在开启摄像头…弹出提示时请点「允许」', true);
+  try { ensureHands(); } catch(e){ camFail(e); return; }
+  /* 方式一：MediaPipe Camera 工具（桌面端一直用它，加上前置摄像头约束） */
+  if (window.Camera){
+    var settled = false;
+    try {
+      camObj = new window.Camera(video, {
+        onFrame: function(){ return hands.send({ image: video }); },
+        width: 320, height: 240, facingMode: 'user'
+      });
+      var timer = setTimeout(function(){
+        if (settled) return; settled = true;
+        try { if (camObj && camObj.stop) camObj.stop(); } catch(e){}
+        startManualStream().catch(function(err){ camFail(err); });
+      }, 9000);
+      camObj.start().then(function(){
+        if (!settled){ settled = true; clearTimeout(timer); camOk(); }
+      }, function(err){
+        if (!settled){
+          settled = true; clearTimeout(timer);
+          startManualStream().catch(function(){ camFail(err); });
+        }
+      });
+      return;
+    } catch(e){ /* 落到方式二 */ }
+  }
+  startManualStream().catch(function(err){ camFail(err); });
 }
 $('btnCam').addEventListener('click', startCamera);
+$('btnCamRetry').addEventListener('click', function(){ hideCamToast(); startCamera(); });
+$('btnCamSkip').addEventListener('click', function(){
+  hideCamToast();
+  setStatus('无摄像头模式：拖动旋转 · 左侧按钮和滑杆控制形态', true);
+  setGesture('无摄像头模式', '拖动旋转 · 左侧按钮控制形态', '');
+});
 
 /* ---------------- 手势训练（简化版） ---------------- */
 function refreshTrainList(){
@@ -2536,8 +2673,12 @@ var GIFT_STYLES = [
 ];
 var BOW_SVG = '<svg class="bow" viewBox="0 0 48 30" aria-hidden="true"><path d="M23 14 C13 2 2 3 3 11 C4 19 14 19 23 15 Z" fill="currentColor"/><path d="M25 14 C35 2 46 3 45 11 C44 19 34 19 25 15 Z" fill="currentColor"/><path d="M20 16 L15 28 L20 25 L24 29 L28 16 Z" fill="currentColor" opacity=".8"/><path d="M8 8 C11 5 16 5 19 8" stroke="rgba(255,255,255,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="20" y="9" width="8" height="10" rx="3.5" fill="currentColor"/></svg>';
 /* 落点 = 积雪表面：雪越厚礼盒停得越高，底面始终贴着雪面，
-   不陷进雪里、也不悬在原始地面上 */
+   不陷进雪里、也不悬在原始地面上。
+   手机端例外：积雪面是按树根投影算的，竖屏上会停在画面中段，
+   礼盒全堆在中间挡树——所以窄屏时一律落到屏幕最下方贴近底边，
+   再配合 floorFor 的下半屏支撑限制，整摞只待在下方二分之一里 */
 function groundBase(x){
+  if (innerWidth <= 760) return innerHeight - 18;
   if (typeof window.__snowSurfaceY === 'function'){
     var y = window.__snowSurfaceY(x);
     if (isFinite(y)) return y;
@@ -2551,6 +2692,9 @@ function floorFor(x, w, self){
     if (!g.landed || g === self) continue;
     /* 传了 self 时只认真正垫在它下面的礼盒，同层的邻居不算支撑 */
     if (self && g.y < self.y + self.h - 10) continue;
+    /* 手机端：支撑只认落在下半屏里的礼盒，礼盒摞再高也只留在
+       屏幕下方二分之一，不往上爬挡圣诞树 */
+    if (innerWidth <= 760 && g.y < innerHeight * 0.5) continue;
     if (x < g.x + g.w - 6 && x + w > g.x + 6) floor = Math.min(floor, g.y + 4);
   }
   return floor;
@@ -4049,7 +4193,9 @@ if (btnReset) btnReset.addEventListener('click', function(){
   on('btnCloseBless', 'click', function(){ var b = $('blessing'); if (b) b.classList.remove('show'); });
   on('btnClean', 'click', function(){ document.body.classList.add('clean'); });
   on('btnClean2', 'click', function(){ document.body.classList.add('clean'); var b = $('blessing'); if (b) b.classList.remove('show'); });
+  on('btnCleanFab', 'click', function(){ document.body.classList.add('clean'); });
   on('btnExitClean', 'click', function(){ document.body.classList.remove('clean'); });
+  on('btnCamSkip', 'click', function(){ var t = $('camToast'); if (t) t.classList.remove('show'); });
   function sync(){
     var name = ($('toInput') && $('toInput').value.trim()) || '最特别的你';
     if ($('toNameTop')) $('toNameTop').textContent = name;
