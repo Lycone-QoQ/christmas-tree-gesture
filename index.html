@@ -348,6 +348,7 @@
       <button id="btnGather">✊ 聚拢成树</button>
       <button id="btnBloom">🖐️ 散开绽放</button>
       <button id="btnSpin">🔄 旋转一圈</button>
+      <button id="btnLight">✌ 换灯光颜色（模拟比耶）</button>
     </div>
   </div>
 
@@ -369,7 +370,7 @@
   <div class="chip" data-g="open"><b>🖐️ 张掌</b> 散开绽放</div>
   <div class="chip" data-g="move"><b>↔ 移动 / 旋掌</b> 旋转视角</div>
   <div class="chip" data-g="ok"><b>👌 OK</b> 弹出文案</div>
-  <div class="chip" data-g="peace"><b>✌ 剪刀手</b> 灯光变色</div>
+  <div class="chip" data-g="peace"><b>✌ 比耶 / 剪刀手</b> 灯光变色（保持约半秒）</div>
   <div class="chip"><b>🎅 点圣诞老人</b> 抛礼盒 · <b>🎁 点礼盒</b> 开祝福</div>
   <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>悬停滚轮</b> 缩放雪人</div>
 </div>
@@ -461,7 +462,7 @@
   <div class="gate-card">
     <div class="star">✦</div>
     <h2>手势圣诞树</h2>
-    <p>一棵用粒子星光长成的圣诞树。<br>✊ 握拳它聚拢成型，🖐️ 张开手掌它漫天散开，<br>转动手掌带着它旋转，👌 比个 OK 弹出写给你的话。<br>🎵 背景歌单共 7 首：Bobby Helms《Jingle Bell Rock》、《Santa Tell Me》、Sarah Kang &amp; Sam Ock《When It Snows》、Stevie Wonder《I Just Called to Say I Love You》、Wham!《Last Christmas》、Laufey《Have Yourself a Merry Little Christmas》、moon tang《Santa Baby》，自动轮播循环</p>
+    <p>一棵用粒子星光长成的圣诞树。<br>✊ 握拳它聚拢成型，🖐️ 张开手掌它漫天散开，<br>转动手掌带着它旋转，👌 比个 OK 弹出写给你的话，<br>✌ 比个耶（剪刀手）保持约半秒切换灯光颜色。<br>🎵 背景歌单共 7 首：Bobby Helms《Jingle Bell Rock》、《Santa Tell Me》、Sarah Kang &amp; Sam Ock《When It Snows》、Stevie Wonder《I Just Called to Say I Love You》、Wham!《Last Christmas》、Laufey《Have Yourself a Merry Little Christmas》、moon tang《Santa Baby》，自动轮播循环</p>
     <div class="btnrow">
       <button class="primary" id="btnEnterCam" style="min-height:46px;padding:10px 22px;font-size:15px">📷 开启摄像头进入</button>
       <button id="btnEnterMouse" style="min-height:46px;padding:10px 22px;font-size:15px">✋ 不用摄像头，先玩玩</button>
@@ -1260,6 +1261,7 @@ $('btnExitClean').addEventListener('click', function(){ setClean(false); });
 $('btnGather').addEventListener('click', function(){ bloomTarget = 0; $('bloomRange').value = 0; });
 $('btnBloom').addEventListener('click', function(){ bloomTarget = 1; $('bloomRange').value = 100; });
 $('btnSpin').addEventListener('click', function(){ spinVel += 0.22; });
+$('btnLight').addEventListener('click', function(){ lightMode++; applyLightMode(); setGesture('✌ 比耶 · 剪刀手', '灯光配色已切换（按钮模拟）', 'peace'); setStatus('灯光配色已切换 —— 对着摄像头比耶（剪刀手）保持约半秒也能换', true); });
 $('bloomRange').addEventListener('input', function(e){ bloomTarget = e.target.value/100; });
 
 /* ---------------- 音乐：七首歌单自动轮播（播完自动切下一首，末尾回到第一首循环） ---------------- */
@@ -1345,7 +1347,7 @@ function setStatus(html, ok){
    手势识别（MediaPipe Hands）
 ============================================================ */
 var video = $('camVideo'), camCanvas = $('camCanvas'), camCtx = camCanvas.getContext('2d');
-var handActive = false, lastGesture = '', okSince = 0, okFired = false, peaceCooldown = 0;
+var handActive = false, lastGesture = '', okSince = 0, okFired = false, peaceCooldown = 0, peaceSince = 0, peaceFired = false;
 var prevPalmAngle = null, prevHandX = null;
 var trainSamples = [];   // {label, vec:[63]}
 var currentVec = null;
@@ -1357,15 +1359,34 @@ function setGesture(name, hint, key){
   chips.forEach(function(c){ c.classList.toggle('active', c.getAttribute('data-g') === key); });
 }
 
-/* 手指伸展判断 */
+/* 手指伸展判断（宽容版）：旧版只看指尖/指节到手腕距离且阈值 1.22 太严，
+   手稍倾斜或手指微弯时食指/中指就算伸直也判不出来。改用指尖同时远于
+   PIP 与 DIP 两个关节点、阈值降到 1.08 的双条件，伸直更容易过、蜷起仍过不了。 */
 function fingersUp(lm){
   var wrist = lm[0];
-  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
-  var tips = [8,12,16,20], pips = [6,10,14,18];
-  var up = [];
-  for (var i=0;i<4;i++) up.push(dist(lm[tips[i]], wrist) > dist(lm[pips[i]], wrist) * 1.22);
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y, dz=(a.z||0)-(b.z||0); return Math.sqrt(dx*dx+dy*dy+dz*dz); }
+  var tips = [8,12,16,20], pips = [6,10,14,18], dips = [7,11,15,19];
+  var up = [], ratios = [];
+  for (var i=0;i<4;i++){
+    var dTip = dist(lm[tips[i]], wrist), dPip = dist(lm[pips[i]], wrist), dDip = dist(lm[dips[i]], wrist);
+    ratios.push(dPip > 1e-6 ? dTip/dPip : 0);
+    up.push(dTip > dPip * 1.08 && dTip > dDip * 0.99);
+  }
   var thumbUp = dist(lm[4], lm[17]) > dist(lm[2], lm[17]) * 1.05;
-  return { thumb:thumbUp, fingers:up, count: up.filter(Boolean).length + (thumbUp?1:0) };
+  return { thumb:thumbUp, fingers:up, ratios:ratios, count: up.filter(Boolean).length + (thumbUp?1:0) };
+}
+/* ✌ 比耶 / 剪刀手（Yes 手势）：食指+中指伸直、无名指+小指蜷起，大拇指不论。
+   主判据之外加一条几何兜底：即使主判据因角度漏判一根手指，只要食指/中指
+   指尖明显伸出（比值 >1.03）、无名指/小指明显收回（比值 <1.10）、且两指尖
+   张开有间距，就认定是比耶——避免握拳（食指比值低）和张掌（无名指比值高）误触发。 */
+function isPeaceGesture(lm, f){
+  if (f.fingers[0] && f.fingers[1] && !f.fingers[2] && !f.fingers[3]) return true;
+  if (!f.ratios) return false;
+  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+  var palm = dist(lm[0], lm[9]);
+  if (!(palm > 1e-6)) return false;
+  var spread = dist(lm[8], lm[12]) / palm;
+  return f.ratios[0] > 1.03 && f.ratios[1] > 1.03 && f.ratios[2] < 1.10 && f.ratios[3] < 1.10 && spread > 0.22;
 }
 function handVector(lm){
   var w = lm[0], v = [];
@@ -1419,40 +1440,51 @@ function onResults(results){
     var palmSize = dist2(lm[0], lm[9]);
     scaleTarget = Math.max(0.75, Math.min(1.45, 0.55 + palmSize * 2.6));
 
-    /* 训练匹配优先 */
+    /* ✌ 比耶 / 剪刀手单独先判：它只有 2 根手指伸直（count=2），
+       旧版把判定嵌在 count>=4 的张掌分支里、条件互相矛盾，永远触发不了，
+       这正是「比耶识别不出来、灯光不变色」的原因。现在提到计数分支之前、
+       不受训练匹配拦截，保持约 0.3 秒触发一次换色，同一次手势不重复触发。 */
+    var isPeace = isPeaceGesture(lm, f);
+    /* 训练匹配优先（OK 与比耶除外，避免把内置手势吞掉） */
     var trained = classifyTrained(vec);
-    if (trained && !isOK){
+    if (trained && !isOK && !isPeace){
       setGesture('🧠 ' + trained.label, '训练识别 · 相似度 ' + Math.max(0, Math.round((1 - trained.dist/0.9)*100)) + '%', '');
-      lastGesture = 'trained';
+      lastGesture = 'trained'; peaceSince = 0; peaceFired = false;
     } else if (isOK){
       if (!okSince) okSince = now;
       setGesture('👌 OK 手势', '保持一下，正在弹出文案…', 'ok');
       if (now - okSince > 500 && !okFired){ okFired = true; showBlessing(); setGesture('👌 OK 手势', '文案已弹出 · 点卡片可开启净屏', 'ok'); }
-      lastGesture = 'ok';
+      lastGesture = 'ok'; peaceSince = 0; peaceFired = false;
+    } else if (isPeace){
+      if (!peaceSince) peaceSince = now;
+      if (!peaceFired && now > peaceCooldown){
+        setGesture('✌ 比耶 · 剪刀手', '识别到了！保持一下，正在切换灯光…', 'peace');
+        if (now - peaceSince > 300){
+          peaceFired = true; peaceCooldown = now + 1600; lightMode++;
+          applyLightMode();
+          setGesture('✌ 比耶 · 剪刀手', '灯光配色已切换 · 放下手再比一次换下一种', 'peace');
+        }
+      } else {
+        setGesture('✌ 比耶 · 剪刀手', '灯光配色已切换 · 放下手再比一次换下一种', 'peace');
+      }
+      lastGesture = 'peace'; okSince = 0; okFired = false;
     } else if (f.count <= 1){
       bloomTarget = 0; $('bloomRange').value = 0;
       setGesture('✊ 握拳', '粒子聚拢，圣诞树成型中', 'fist');
-      lastGesture = 'fist'; okSince = 0; okFired = false;
+      lastGesture = 'fist'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     } else if (f.count >= 4){
-      if (f.fingers[0] && f.fingers[1] && !f.fingers[2] && !f.fingers[3] && now > peaceCooldown){
-        peaceCooldown = now + 1600; lightMode++;
-        applyLightMode();
-        setGesture('✌ 剪刀手', '灯光配色已切换', 'peace');
-        lastGesture = 'peace';
-      } else {
-        bloomTarget = 1; $('bloomRange').value = 100;
-        setGesture('🖐️ 张开手掌', '粒子散开绽放 · 移动手掌可旋转', 'open');
-        lastGesture = 'open';
-      }
-      okSince = 0; okFired = false;
+      bloomTarget = 1; $('bloomRange').value = 100;
+      setGesture('🖐️ 张开手掌', '粒子散开绽放 · 移动手掌可旋转', 'open');
+      lastGesture = 'open';
+      okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     } else {
-      setGesture('✋ 手势识别中', '握拳聚拢 · 张掌散开 · 旋掌旋转 · OK 弹文案', 'move');
-      lastGesture = 'mid'; okSince = 0; okFired = false;
+      setGesture('✋ 手势识别中', '握拳聚拢 · 张掌散开 · 旋掌旋转 · OK 弹文案 · 比耶换灯光', 'move');
+      lastGesture = 'mid'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     }
   } else {
     handActive = false; currentVec = null;
     $('btnTrain').disabled = true;
-    prevPalmAngle = null; prevHandX = null; okSince = 0; okFired = false;
+    prevPalmAngle = null; prevHandX = null; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     if (lastGesture !== 'none'){ setGesture('未检测到手', '把手放进画面，或用鼠标拖动旋转', ''); lastGesture = 'none'; }
   }
   camCtx.restore();
@@ -1467,7 +1499,7 @@ function startCamera(){
   }
   try {
     hands = new window.Hands({ locateFile: function(file){ return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + file; } });
-    hands.setOptions({ maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.55, minTrackingConfidence:0.5 });
+    hands.setOptions({ maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.5, minTrackingConfidence:0.45 });
     hands.onResults(onResults);
     camObj = new window.Camera(video, {
       onFrame: function(){ return hands.send({ image: video }); },
@@ -1892,7 +1924,7 @@ function resize(){
 }
 addEventListener('resize', resize); resize();
 
-var MAX_DEPTH = 56;
+var MAX_DEPTH = 56;                      // 积雪上限（px），每帧由 rootCapPx 按树根位置动态收紧
 var snowDepth = 6;                       // 积雪厚度（px），随时间慢慢长
 var flakes = [];
 var NCRY = reduced ? 10 : 26, NDOT = reduced ? 30 : 85;
@@ -1917,6 +1949,24 @@ function depthAt(x){
 function surfY(x){ return H - depthAt(x); }
 /* 供礼盒脚本使用：任意 x 处的积雪表面高度，礼盒落在雪面上 */
 window.__snowSurfaceY = function(x){ return surfY(x); };
+
+/* 积雪上限 = 圣诞树根部在画面中的位置：把树根（世界坐标原点 y=0）
+   投影到屏幕，得到它距画面底边的像素高度；积雪再厚也不能越过
+   这条线，并留 14px 余量，让树干根部始终露在雪面之上。
+   窗口尺寸变化、相机漂移时每帧重算，换到手机上也成立；
+   3D 场景不可用时退回画面高度的 20% 作上限 */
+function rootCapPx(){
+  if (typeof hook !== 'undefined' && hook && hook.camera && typeof THREE !== 'undefined'){
+    try {
+      var v = new THREE.Vector3(0, 0, 0).project(hook.camera);
+      if (isFinite(v.y)){
+        var fromBottom = (v.y + 1) / 2 * H;
+        if (fromBottom > 30) return Math.max(24, fromBottom - 14);
+      }
+    } catch(e){}
+  }
+  return Math.max(24, H * 0.20);
+}
 
 function drawCrystal(f, t){
   ctx.save();
@@ -1965,6 +2015,9 @@ function spawnBall(){
 function ballY(b){ return surfY(b.x) - b.r * 0.45; }
 
 function drawSnow(t, dt){
+  /* 每帧按树根位置收紧上限：积雪只在画面最下方堆积，最高不超过树根 */
+  MAX_DEPTH = rootCapPx();
+  if (snowDepth > MAX_DEPTH) snowDepth = MAX_DEPTH;
   ctx.clearRect(0, 0, W, H);
   /* 飘落 */
   for (var i = 0; i < flakes.length; i++){
