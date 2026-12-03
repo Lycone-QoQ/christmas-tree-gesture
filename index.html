@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>手势交互圣诞树</title>
+<title>手势交互圣诞树 · sata2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Pacifico&family=Berkshire+Swash&family=Great+Vibes&family=Lobster+Two:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
@@ -21,8 +21,29 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#04120d;font-family:"Noto Sans SC",system-ui,sans-serif;color:var(--ink)}
-  #scene{position:fixed;inset:0}
+  #scene{position:fixed;inset:0;z-index:2}
   #scene canvas{display:block}
+  /* ---------- 自定义页面背景（上传图片） ---------- */
+  #customBg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .6s ease;pointer-events:none}
+  #customBg.on{opacity:1}
+  #customBgShade{position:fixed;inset:0;z-index:1;background:#04120d;opacity:0;pointer-events:none}
+  body.has-custom-bg{background:#000}
+  .bg-preview{display:none;align-items:center;gap:10px;margin-top:10px;padding:8px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05)}
+  .bg-preview.show{display:flex}
+  .bg-preview img{width:64px;height:44px;flex:none;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#000}
+  .bg-preview .bg-meta{flex:1;min-width:0}
+  .bg-preview .bg-name{display:block;font-size:12.5px;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bg-preview .bg-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .bg-preview button{min-height:32px;padding:5px 10px;flex:none}
+  .bg-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .bg-preset{padding:0;min-height:0;border-radius:12px;overflow:hidden;flex-direction:column;align-items:stretch;gap:0;background:rgba(255,255,255,.05)}
+  .bg-preset img{width:100%;height:52px;object-fit:cover;display:block}
+  .bg-preset span{display:block;padding:5px 2px 6px;font-size:11.5px;text-align:center;color:var(--ink)}
+  .bg-preset.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 16px rgba(0,0,0,.35)}
+  .bg-preset.active span{color:#ffe9b0;font-weight:700}
+  .ver-badge{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 10px;border-radius:999px;border:1px solid var(--gold-dim);background:rgba(243,207,122,.14);color:#ffe9b0;font-family:"Noto Sans SC",sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;line-height:1.5}
+  .ver-badge.small{margin-left:8px;padding:2px 8px;font-size:11px}
+  .gate-ver{margin:2px 0 10px}
 
   /* ---------- 顶部标题 ---------- */
   .topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 0;pointer-events:none;transition:opacity .5s}
@@ -156,14 +177,118 @@
   .gift-card .btnrow{justify-content:center;margin:0}
   @media (prefers-reduced-motion:reduce){ #santaFly .bob,#santaHint{animation:none} }
 
-  /* ---------- 手势特效层：半比心粉色爱心扩散 / 六六六彩虹糖豆 ---------- */
+  /* ---------- 手势特效层：半比心爱心气球 / 六六六彩虹糖豆 ---------- */
   #fxLayer{position:fixed;inset:0;z-index:6;pointer-events:none}
+
+  /* ---------- 半比心：红色卡通爱心气球从底部升起、悬浮在画面内 ---------- */
+  #balloonLayer{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+  .hballoon{position:absolute;left:0;top:0;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform,opacity;transition:transform 3.4s cubic-bezier(.22,.75,.3,1),opacity .5s ease;-webkit-tap-highlight-color:transparent}
+  .hballoon:focus-visible{outline:2px solid #ffb3cd;outline-offset:2px;border-radius:40%}
+  .hb-float{display:block;animation:hbFloat 4s ease-in-out infinite;will-change:transform}
+  @keyframes hbFloat{0%,100%{transform:translateY(8px)}50%{transform:translateY(-12px)}}
+  .hb-in{display:block;animation:hbSway 3.6s ease-in-out infinite;transform-origin:50% 0;filter:drop-shadow(0 12px 16px rgba(30,5,20,.38))}
+  .hb-in svg{display:block;width:100%;height:auto;overflow:visible}
+  @keyframes hbSway{0%,100%{transform:rotate(-2.8deg)}50%{transform:rotate(2.8deg)}}
+  .hballoon.pop{transition:transform .18s ease,opacity .18s ease}
+  @media (prefers-reduced-motion:reduce){ .hballoon{transition:none} .hb-in,.hb-float{animation:none} }
+
+  /* ---------- 点气球收尾：爱心围成一圈 + 中央渐显 LOVE 气球字（画面三分之一） ---------- */
+  #loveFinale{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;pointer-events:none}
+  #loveFinale.show{display:flex}
+  .ring-heart{position:absolute;left:50%;top:50%;opacity:0;transform:translate(-50%,-50%) scale(.3);transition:transform 1s cubic-bezier(.22,1.35,.36,1),opacity .55s ease;filter:drop-shadow(0 8px 14px rgba(30,5,20,.4))}
+  .ring-heart svg{display:block;width:100%;height:100%;overflow:visible}
+  #loveFinale .love-center{text-align:center;opacity:0;transform:scale(.82);transition:opacity 1.15s ease,transform 1.15s cubic-bezier(.2,1.15,.3,1)}
+  #loveFinale.love-in .love-center{opacity:1;transform:scale(1)}
+  #loveFinale.bye .love-center{opacity:0;transform:scale(.9);transition-duration:.6s}
+  #loveFinale.bye .ring-heart{opacity:0;transition-duration:.6s;transition-delay:0s}
+  #loveImg{display:block;margin:0 auto;filter:drop-shadow(0 16px 32px rgba(30,5,20,.45))}
+  .love-note{margin-top:12px;font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;font-size:clamp(19px,3.2vw,28px);letter-spacing:.04em;color:#ffd9e8;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+  @media (prefers-reduced-motion:reduce){ .ring-heart,#loveFinale .love-center{transition:none} }
+
+  /* ---------- 六六六：英文名输入 + 卷曲手写体名字秀 ---------- */
+  #namePrompt{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,7,.55)}
+  #namePrompt.show{display:flex;animation:fadeIn .35s ease}
+  .name-prompt-card{max-width:420px;width:100%;text-align:center;background:linear-gradient(180deg,#f9a8c9,#f48fb8);border:2px solid #ffd9e8;border-radius:26px;padding:30px 28px 24px;box-shadow:0 26px 70px rgba(0,0,0,.6);color:#40231a}
+  .name-prompt-card .np-star{font-size:24px;color:#eaff6a;text-shadow:0 1px 0 #b8c93a,0 0 14px rgba(234,255,106,.8)}
+  .name-prompt-card h3{margin:8px 0 4px;font-family:"Pacifico",cursive;font-weight:400;font-size:clamp(26px,5vw,36px);color:#40231a}
+  .name-prompt-card p{margin:0 0 16px;font-size:13.5px;line-height:1.7;color:#6b3a2a}
+  .name-prompt-card input{width:100%;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid rgba(64,35,26,.35);background:rgba(255,255,255,.85);color:#40231a;font-size:17px;font-family:"Pacifico",cursive;text-align:center}
+  .name-prompt-card input:focus{outline:3px solid rgba(234,255,106,.75);outline-offset:1px}
+  .name-prompt-card input::placeholder{font-family:"Noto Sans SC",sans-serif;font-size:14px;color:#a97a68}
+  .name-prompt-card .np-hint{min-height:20px;margin:8px 0 4px;font-size:12.5px;color:#8f1d3f;font-weight:700}
+  .name-prompt-card .btnrow{justify-content:center;margin:0}
+  .name-prompt-card button{border-color:rgba(64,35,26,.3);background:rgba(255,255,255,.55);color:#40231a}
+  .name-prompt-card button.primary{background:#40231a;color:#ffe9f3;border-color:transparent}
+  #nameShow{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:none}
+  #nameShow.show{display:flex;pointer-events:auto;cursor:pointer}
+  #nameShow.bye .name-show-card{opacity:0;transform:scale(.92);transition:opacity .55s ease,transform .55s ease}
+  /* 名字秀：无背景卡——文字直接悬浮在画面上，立体金字旋转两圈后，金黄 666 与星星才浮现 */
+  .name-show-card{position:relative;text-align:center;padding:30px 40px;max-width:min(88vw,680px);perspective:900px}
+  .name-show-word{font-family:"Pacifico",cursive;font-weight:400;line-height:1.25;color:#ffd94d;white-space:nowrap;transform-style:preserve-3d;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #ba7805,0 5px 0 #a56603,0 6px 0 #8f5502,0 12px 26px rgba(0,0,0,.6),0 0 30px rgba(255,201,60,.5)}
+  #nameShow.show .name-show-word{animation:nameSpin3d 1.7s cubic-bezier(.15,.8,.3,1) both}
+  @keyframes nameSpin3d{0%{transform:rotateY(0deg) scale(.55);opacity:0}10%{opacity:1}100%{transform:rotateY(720deg) scale(1);opacity:1}}
+  .name-show-sub{margin-top:16px;font-size:30px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:#ffd94d;opacity:0;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #a56603,0 8px 18px rgba(0,0,0,.55),0 0 22px rgba(255,201,60,.55)}
+  #nameShow.show .name-show-sub{animation:goldIn .55s ease 1.55s both}
+  .name-orbit{position:absolute;inset:-46px -30px;pointer-events:none;opacity:0}
+  #nameShow.show .name-orbit{animation:goldIn .6s ease 1.5s both}
+  @keyframes goldIn{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+  .name-orbit .orb{position:absolute;transform:translate(-50%,-50%);line-height:1;animation:orbTwinkle 1.6s ease-in-out infinite,orbFloat 3.4s ease-in-out infinite}
+  .name-orbit .orb.star{color:#ffd94d;text-shadow:0 1px 0 #c9962e,0 0 14px rgba(255,217,77,.95)}
+  .name-orbit .orb.star.yel{color:#ffe066;text-shadow:0 1px 0 #d9a441,0 0 14px rgba(255,224,102,.95)}
+  .name-orbit .orb.six{font-family:"Pacifico",cursive;color:#ffd21f;text-shadow:0 2px 0 #b8860b,0 0 10px rgba(255,210,31,.85)}
+  @keyframes orbTwinkle{0%,100%{opacity:1}50%{opacity:.45}}
+  @keyframes orbFloat{0%,100%{margin-top:0}50%{margin-top:-9px}}
+  @media (max-width:760px){ .name-show-card{padding:24px 16px} .name-show-sub{font-size:24px} }
+  @media (prefers-reduced-motion:reduce){ .name-orbit .orb,.name-show-word,.name-show-sub,.name-orbit{animation:none} #nameShow .name-orbit,#nameShow .name-show-sub{opacity:1} }
 
   /* ---------- 积雪层 + 雪人提示 ---------- */
   #snowLayer{position:fixed;inset:0;z-index:4;pointer-events:none}
   #snowHint{position:fixed;z-index:6;transform:translate(-50%,-100%);padding:7px 14px;border-radius:999px;background:rgba(8,26,20,.88);border:1px solid rgba(190,230,255,.55);color:#eaf6ff;font-size:12.5px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s;animation:hintFloat 2.2s ease-in-out infinite;box-shadow:0 8px 22px rgba(0,0,0,.35)}
   #snowHint.show{opacity:1}
   @media (prefers-reduced-motion:reduce){ #snowHint{animation:none} }
+
+  /* ---------- 连点雪人：大雪从上而下铺满全屏 + 魔法棒在真实雪面书写 Merry Christmas To You ----------
+     背景严格参考图三：整屏铺真实雪面照片（细腻雪粒、冰晶闪光、蓝灰微影）；字严格
+     参考图二（雪面上的卷曲花体）：粗壮卷曲花体大字、透明玻璃质感压进雪里；魔法棒
+     细长金棕棒身、棒尖爆开冰蓝白星光、棒尾朝向右边，书写时拖出蓝色粒子轨迹。 */
+  #snowMagic{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.1s ease;background:#e9f1f8;overflow:hidden}
+  #snowMagic.show{opacity:1;pointer-events:auto;cursor:pointer}
+  #smCanvas{position:absolute;inset:0;width:100%;height:100%}
+  .sm-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,0) 46%,rgba(140,175,215,.34) 100%);pointer-events:none}
+  /* 大雪：大小不一的真实雪花从上而下飘落，近大远小、远处带虚化，带左右摇摆 */
+  #smFall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+  #smFall i{position:absolute;top:-4vh;font-style:normal;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(255,255,255,.92) 38%,rgba(244,250,255,.45) 62%,rgba(244,250,255,0) 72%);box-shadow:0 0 6px rgba(255,255,255,.55);animation:smFallDown linear infinite;line-height:1;will-change:transform}
+  @keyframes smFallDown{0%{transform:translate3d(0,-6vh,0) rotate(0deg)}22%{transform:translate3d(1.4vw,24vh,0) rotate(70deg)}48%{transform:translate3d(-1.1vw,52vh,0) rotate(150deg)}74%{transform:translate3d(1.2vw,80vh,0) rotate(230deg)}100%{transform:translate3d(-.4vw,114vh,0) rotate(320deg)}}
+  .sm-stage{position:relative;text-align:center;padding:20px;transform:scale(.965);transition:transform 1.2s ease}
+  #snowMagic.show .sm-stage{transform:scale(1)}
+  .sm-line{display:flex;align-items:center;justify-content:center;gap:.1em;line-height:1.12}
+  /* 字严格参考图二：粗壮卷曲花体（Lobster Two 大写带大回环花饰、笔画连绵），
+     做成透明玻璃字压进雪面——字母填充是半透明的冰蓝玻璃渐变（上白高光→中冰蓝→下透亮），
+     白色描边勾出玻璃边缘，drop-shadow 做上沿压痕暗影 + 下沿雪面高光 + 柔和投影，
+     透过字母能隐约透出底下雪面，像一块块冰玻璃嵌在雪里 */
+  .sm-word{font-family:"Lobster Two","Berkshire Swash","Great Vibes",cursive;font-weight:700;white-space:nowrap;-webkit-text-stroke:.7px rgba(250,253,255,.55);filter:drop-shadow(0 -2px 3px rgba(58,88,128,.45)) drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 3px 2px rgba(255,255,255,.5)) drop-shadow(2px 6px 11px rgba(84,116,158,.38))}
+  .sm-line1 .sm-word{font-size:clamp(64px,15vw,142px)}
+  .sm-line2 .sm-word{font-size:clamp(56px,12.8vw,124px)}
+  .sm-line3 .sm-word{font-size:clamp(54px,12vw,116px)}
+  .sm-curl{width:clamp(38px,7.5vw,70px);height:auto;flex:none;opacity:0;transition:opacity .9s ease}
+  .sm-curl.flip{transform:scaleX(-1)}
+  #snowMagic.written .sm-curl{opacity:.9}
+  .sm-tw{position:absolute;color:#6f9ccb;line-height:1;opacity:0;text-shadow:0 0 10px rgba(160,205,245,.95),0 1px 0 rgba(255,255,255,.8);pointer-events:none}
+  #snowMagic.written .sm-tw{opacity:1;animation:smTw 1.9s ease-in-out infinite}
+  @keyframes smTw{0%,100%{transform:scale(1) rotate(0deg);opacity:.95}50%{transform:scale(.5) rotate(24deg);opacity:.4}}
+  /* 逐字母书写：字母初始完全隐藏（不露任何碎片），魔法棒写到哪个字母、哪个才浮现；
+     每个字母本身是透明玻璃填充：冰蓝渐变透过文字裁切，半透明能透出雪面 */
+  .sm-letter{display:inline-block;opacity:0;transform:translateY(7px) scale(.9);transition:opacity .3s ease,transform .3s ease;background:linear-gradient(168deg,rgba(255,255,255,.95) 0%,rgba(196,226,250,.62) 26%,rgba(104,156,214,.55) 52%,rgba(226,242,255,.72) 78%,rgba(126,176,230,.5) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  .sm-letter.on{opacity:1;transform:translateY(0) scale(1)}
+  /* 魔法棒（参考图二）：细长金棕棒身斜指，棒尖一团冰蓝白星光爆闪 */
+  #smWand{position:absolute;left:0;top:0;width:168px;height:168px;opacity:0;transition:opacity .35s ease;pointer-events:none;filter:drop-shadow(0 0 14px rgba(150,215,255,.65)) drop-shadow(0 8px 12px rgba(70,90,120,.35));z-index:4;will-change:transform}
+  #smWand svg{display:block;width:100%;height:100%;overflow:visible}
+  /* 棒尖拖出的闪粉星光轨迹画布（图二的 S 形星尘带） */
+  #smTrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  #smSparks{position:absolute;inset:0;pointer-events:none;z-index:5}
+  #smSparks i{position:absolute;font-style:normal;line-height:1;color:#e6f5ff;text-shadow:0 0 9px rgba(170,220,255,1),0 0 3px rgba(255,255,255,.95);animation:smSpark .85s ease-out forwards}
+  @keyframes smSpark{from{opacity:1;transform:scale(1) rotate(0deg)}to{opacity:0;transform:scale(.3) rotate(50deg) translateY(12px)}}
+  @media (prefers-reduced-motion:reduce){ #smFall i,.sm-tw,#smSparks i,.sm-letter{animation:none;transition:none} }
 
   /* ---------- 小助手（头像小人） ---------- */
   #ornLayer{position:fixed;inset:0;z-index:4;pointer-events:none}
@@ -221,10 +346,65 @@
 </style>
 </head>
 <body class="gated">
+<div id="customBg" aria-hidden="true"></div>
+<div id="customBgShade" aria-hidden="true"></div>
 <div id="scene"></div>
 <canvas id="snowLayer" aria-hidden="true"></canvas>
 <canvas id="fxLayer" aria-hidden="true"></canvas>
+<div id="balloonLayer" aria-hidden="true"></div>
+<div id="loveFinale" aria-hidden="true">
+  <div class="love-ring" id="loveRing"></div>
+  <div class="love-center">
+    <img id="loveImg" src="assets/asset-4558b27edee7.png" alt="粉色气球字 LOVE" />
+    <div class="love-note">love is all</div>
+  </div>
+</div>
+<div id="nameShow" aria-hidden="true">
+  <div class="name-show-card" id="nameShowCard">
+    <div class="name-orbit" id="nameOrbit"></div>
+    <div class="name-show-word" id="nameShowWord">miracles</div>
+    <div class="name-show-sub">★ 666 ★</div>
+  </div>
+</div>
+<div id="namePrompt" role="dialog" aria-modal="true" aria-labelledby="namePromptTitle">
+  <div class="name-prompt-card">
+    <div class="np-star">★ ✦ ★</div>
+    <h3 id="namePromptTitle">What's your name?</h3>
+    <p>Type your name in English, and it will appear<br>in a curly swirly font, surrounded by stars &amp; little yellow 6s.</p>
+    <input type="text" id="namePromptInput" maxlength="18" placeholder="Type your name in English…" autocomplete="off" />
+    <div class="np-hint" id="namePromptHint"></div>
+    <div class="btnrow">
+      <button class="primary" id="btnNameShow">✨ Show my name</button>
+      <button id="btnNameCancel">Cancel</button>
+    </div>
+  </div>
+</div>
 <div id="snowHint">❄ 雪积够啦 · 点雪球堆雪人！</div>
+<div id="snowMagic" aria-hidden="true">
+  <canvas id="smCanvas"></canvas>
+  <div id="smFall" aria-hidden="true"></div>
+  <div class="sm-vignette" aria-hidden="true"></div>
+  <div class="sm-stage">
+    <span class="sm-tw" style="left:6%;top:2%;font-size:22px">✦</span>
+    <span class="sm-tw" style="right:8%;top:-4%;font-size:15px;animation-delay:.5s">✦</span>
+    <span class="sm-tw" style="left:2%;bottom:16%;font-size:16px;animation-delay:.9s">✦</span>
+    <span class="sm-tw" style="right:3%;bottom:6%;font-size:24px;animation-delay:.3s">✦</span>
+    <div class="sm-line sm-line1">
+      <svg class="sm-curl" viewBox="0 0 80 60" aria-hidden="true"><path d="M74 10 Q40 0 21 19 Q5 35 19 47 Q31 57 40 46 Q46 37 36 33" fill="none" stroke="rgba(111,156,203,.8)" stroke-width="5" stroke-linecap="round"/></svg>
+      <span class="sm-word" id="smWord1">Merry</span>
+    </div>
+    <div class="sm-line sm-line2">
+      <span class="sm-word" id="smWord2">Christmas</span>
+    </div>
+    <div class="sm-line sm-line3">
+      <span class="sm-word" id="smWord3">To You</span>
+      <svg class="sm-curl flip" viewBox="0 0 80 60" aria-hidden="true"><path d="M74 10 Q40 0 21 19 Q5 35 19 47 Q31 57 40 46 Q46 37 36 33" fill="none" stroke="rgba(111,156,203,.8)" stroke-width="5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <canvas id="smTrail" aria-hidden="true"></canvas>
+  <div id="smWand" aria-hidden="true"><svg viewBox="0 0 168 168"><defs><linearGradient id="smWandWood" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6e4416"/><stop offset=".45" stop-color="#a8742f"/><stop offset=".8" stop-color="#d9a958"/><stop offset="1" stop-color="#f2d491"/></linearGradient><radialGradient id="smWandGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e8f8ff"/><stop offset=".62" stop-color="rgba(168,220,255,.55)"/><stop offset="1" stop-color="rgba(168,220,255,0)"/></radialGradient></defs><g transform="translate(168 0) scale(-1 1)"><circle cx="118" cy="46" r="42" fill="url(#smWandGlow)"/><line x1="24" y1="146" x2="110" y2="54" stroke="url(#smWandWood)" stroke-width="7" stroke-linecap="round"/><line x1="28" y1="141" x2="108" y2="57" stroke="#f7e2ac" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><path d="M118 6 C120.5 26 124 33 144 38 C124 43 120.5 50 118 70 C115.5 50 112 43 92 38 C112 33 115.5 26 118 6 Z" fill="#ffffff" stroke="#bfe6ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M141 62 C142 70 143.5 73 150 75 C143.5 77 142 80 141 88 C140 80 138.5 77 132 75 C138.5 73 140 70 141 62 Z" fill="#eaf8ff"/><path d="M94 74 C94.8 79 95.8 80.8 100 82 C95.8 83.2 94.8 85 94 90 C93.2 85 92.2 83.2 88 82 C92.2 80.8 93.2 79 94 74 Z" fill="#dff3ff"/><circle cx="118" cy="38" r="5" fill="#ffffff"/><circle cx="150" cy="34" r="2.2" fill="#eaf8ff"/><circle cx="88" cy="18" r="1.8" fill="#eaf8ff"/><circle cx="140" cy="100" r="1.8" fill="#dff3ff"/></g></svg></div>
+  <div id="smSparks" aria-hidden="true"></div>
+</div>
 <div id="ornLayer" aria-hidden="true"></div>
 <div id="helper" aria-hidden="true">
   <div class="helper-bubble" id="helperBubble"></div>
@@ -242,7 +422,7 @@
 
 <header class="topbar">
   <div class="title">
-    <h1>手势圣诞树</h1>
+    <h1>手势圣诞树<span class="ver-badge">sata2</span></h1>
     <p>HAND · GESTURE · CHRISTMAS</p>
     <div class="to-line">To <span id="toNameTop">最特别的你</span> 🎄</div>
   </div>
@@ -258,7 +438,7 @@
 </div>
 
 <aside class="panel" id="panel">
-  <h2>🎄 控制台</h2>
+  <h2>🎄 控制台<span class="ver-badge small">版本 sata2</span></h2>
   <p class="desc">开启摄像头后，对着镜头做手势就能操控这棵树。没有摄像头也没关系，下面的按钮和滑杆都能玩。</p>
 
   <div class="btnrow">
@@ -327,6 +507,28 @@
     <button id="btnClean">🌌 净屏观赏</button>
     <button id="btnSanta">🎅 召唤圣诞老人</button>
     <button id="btnSnowman">⛄ 堆雪人</button>
+    <button id="btnSnowMagic">🪄 雪地魔法字（模拟连点雪人）</button>
+  </div>
+  <p class="desc" style="margin:-4px 0 12px">⛄ 雪人堆好后，<b style="color:#ffe9b0">快速连点雪人 4 下</b>（1.6 秒内）：上百片雪花从上而下飘落、大雪铺满全屏，整屏变成真实雪面，停留约两秒后，一支细长魔法棒（棒尾朝右）会拖着蓝色粒子拖尾，在雪面上一笔一笔、从左到右从上到下写出压进雪里的透明玻璃花体大字「Merry Christmas To You」（字体是图二那种粗壮卷曲花体，书写时画面上不出现其他文字），写完轻点任意处返回。</p>
+
+  <div class="field">
+    <label>🌄 页面背景 · 内置背景一键切换 / 上传图片更换背景（sata2 新增）</label>
+    <div class="bg-presets" id="bgPresets">
+      <button type="button" class="bg-preset" data-bg="assets/asset-f6749584c820.jpg" data-name="圣诞小镇（内置背景）"><img src="assets/asset-f6749584c820.jpg" alt="圣诞小镇背景预览" /><span>🎨 圣诞小镇</span></button>
+      <button type="button" class="bg-preset" data-bg="assets/asset-e06edd678041.jpg" data-name="雪夜村庄（内置背景）"><img src="assets/asset-e06edd678041.jpg" alt="雪夜村庄背景预览" /><span>🏘️ 雪夜村庄</span></button>
+      <button type="button" class="bg-preset" data-bg="assets/asset-e6cee3cbb93b.jpg" data-name="冬日红屋（内置背景）"><img src="assets/asset-e6cee3cbb93b.jpg" alt="冬日红屋背景预览" /><span>🏠 冬日红屋</span></button>
+    </div>
+    <div class="btnrow" style="margin:0">
+      <label class="file-btn">🖼️ 上传背景图<input type="file" id="bgInput" accept="image/*" /></label>
+      <button id="btnBgReset" disabled>恢复默认街景</button>
+    </div>
+    <div class="bg-preview" id="bgPreview">
+      <img id="bgThumb" alt="当前背景预览" />
+      <div class="bg-meta"><span class="bg-name" id="bgName">未选择</span><span class="bg-sub">当前背景 · 仅本次打开有效</span></div>
+      <button id="btnBgRemove" type="button">✕ 移除</button>
+    </div>
+    <div class="slider-row" style="margin-top:8px"><span>背景更亮</span><input type="range" id="bgDimRange" min="0" max="70" value="35" /><span>压暗保树</span></div>
+    <p class="desc" style="margin:8px 0 0">点上方任意一张内置图即可换背景，也可以上传自己的图片。所有背景都会按你的屏幕大小自动铺满裁切（居中、不变形、不留白边），窗口大小变化时自动重新适配。换背景后默认的城市街景会隐藏，圣诞树、积雪、圣诞老人和所有手势照常。上传的图片只在你本机浏览器里显示，不会上传；刷新页面后恢复默认街景。</p>
   </div>
 
   <div class="field">
@@ -360,10 +562,14 @@
     <label>💗 新手势特效（无摄像头时用按钮模拟）</label>
     <div class="btnrow" style="margin:0">
       <button id="btnHeart">❤️ 比心 · 粒子聚成爱心</button>
-      <button id="btnHalfHeart">💗 半比心 · 粉色爱心扩散</button>
-      <button id="btn666">🌈 六六六 · 彩虹糖豆</button>
+      <button id="btnHalfHeart">💗 半比心 · 爱心气球升起</button>
+      <button id="btn666">🤙 六六六 · 名字星光秀</button>
     </div>
-    <p class="desc" style="margin:8px 0 0">摄像头识别：<b style="color:#ffe9b0">比心</b>＝拇指与食指指尖捏合、其余三指蜷起，保持住粒子就聚成爱心，松开恢复成树；<b style="color:#ffe9b0">半比心</b>＝单手拇指与食指张开成半个心的弧形（指尖不碰、其余蜷起）；<b style="color:#ffe9b0">六六六</b>＝只伸大拇指和小指、其余三指蜷起。你在下方训练区采过「比心 / 半比心 / 六六六」样本的，识别到对应名字也会触发同样的特效。</p>
+    <div class="field" style="margin-top:10px">
+      <label for="name666Input">✨ Your name in English · 六六六会把这个名字变成卷曲手写体展示</label>
+      <input type="text" id="name666Input" maxlength="18" placeholder="Type your name in English…" autocomplete="off" />
+    </div>
+    <p class="desc" style="margin:8px 0 0">摄像头识别（三个手势最容易混，按这三点区分最稳）：<b style="color:#ffe9b0">比心</b>＝拇指与食指<b>指尖捏合贴紧、不留缝</b>、其余三指蜷起，保持住粒子就聚成爱心，松开恢复成树；<b style="color:#ffe9b0">半比心</b>＝拇指与食指张开成半个心的弧形、<b>指尖明显分开留出空隙</b>、其余三指蜷起，触发后 9–11 个红色卡通爱心（笑脸、粉鼻子、牵手小手臂）从画面底部升起、大小高低错落、近大远小，悬浮在画面里上下浮动（不会飘出屏幕），<b>点任意一个气球</b>，爱心会围成一圈、中间渐显出大大的粉色「LOVE」；不点的话，气球悬浮 5 秒后会自己淡出消失；<b style="color:#ffe9b0">六六六</b>＝<b>大拇指和小指都伸直</b>、其余三指蜷紧（拇指离食指越远越好认），触发后弹出英文输入框（What's your name?），输入你的英文名后，名字会变成粉色香槟卷曲手写体、深棕色大字居中展示，周围环绕柠檬黄星星和黄色小「6」。你在下方训练区采过「比心 / 半比心 / 六六六」样本的，识别到对应名字也会触发同样的特效。</p>
   </div>
 
   <div class="field">
@@ -386,10 +592,10 @@
   <div class="chip" data-g="ok"><b>👌 OK</b> 弹出文案</div>
   <div class="chip" data-g="peace"><b>✌ 比耶 / 剪刀手</b> 灯光变色（保持约半秒）</div>
   <div class="chip" data-g="heart"><b>❤️ 比心</b> 粒子聚成爱心</div>
-  <div class="chip" data-g="halfheart"><b>💗 半比心</b> 粉色爱心扩散</div>
-  <div class="chip" data-g="six"><b>🤙 六六六</b> 彩虹糖豆</div>
+  <div class="chip" data-g="halfheart"><b>💗 半比心</b> 爱心气球升起 · 点气球有惊喜</div>
+  <div class="chip" data-g="six"><b>🤙 六六六</b> 输入英文名 · 卷曲字体 + 星星小 6</div>
   <div class="chip"><b>🎅 点圣诞老人</b> 抛礼盒 · <b>🎁 点礼盒</b> 开祝福</div>
-  <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>悬停滚轮</b> 缩放雪人</div>
+  <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>悬停滚轮</b> 缩放雪人 · <b>快速连点雪人 4 下</b> 全屏雪 + 魔法棒写 Merry Christmas To You</div>
 </div>
 
 <!-- 圣诞老人飞行组：麋鹿 + 雪橇 + 老人，礼盒也落在这一层 -->
@@ -479,7 +685,8 @@
   <div class="gate-card">
     <div class="star">✦</div>
     <h2>手势圣诞树</h2>
-    <p>一棵用粒子星光长成的圣诞树。<br>✊ 握拳它聚拢成型，🖐️ 张开手掌它漫天散开，<br>转动手掌带着它旋转，👌 比个 OK 弹出写给你的话，<br>✌ 比个耶（剪刀手）保持约半秒切换灯光颜色。<br>❤️ 拇指食指捏合比心，粒子汇聚成爱心；💗 半比心（拇指食指张开成弧）撒出粉色爱心；🤙 只伸拇指和小指比「六六六」，彩虹糖豆落满屏。<br>🎵 背景歌单共 7 首：Bobby Helms《Jingle Bell Rock》、《Santa Tell Me》、Sarah Kang &amp; Sam Ock《When It Snows》、Stevie Wonder《I Just Called to Say I Love You》、Wham!《Last Christmas》、Laufey《Have Yourself a Merry Little Christmas》、moon tang《Santa Baby》，自动轮播循环</p>
+    <div class="gate-ver"><span class="ver-badge">版本 · sata2</span></div>
+    <p>一棵用粒子星光长成的圣诞树。<br>✊ 握拳它聚拢成型，🖐️ 张开手掌它漫天散开，<br>转动手掌带着它旋转，👌 比个 OK 弹出写给你的话，<br>✌ 比个耶（剪刀手）保持约半秒切换灯光颜色。<br>❤️ 比心（拇指食指指尖贴紧）粒子汇聚成爱心；💗 半比心（两指张开成弧、指尖留空隙）放出爱心气球从画面底部升起悬浮，点任意一个气球，爱心围成一圈、中间渐显出粉色「LOVE」；🤙 六六六（拇指和小指都伸直）会弹出英文输入框，输入名字后，名字变成卷曲手写体居中展示，周围环绕星星和黄色小 6。<br>🎵 背景歌单共 7 首：Bobby Helms《Jingle Bell Rock》、《Santa Tell Me》、Sarah Kang &amp; Sam Ock《When It Snows》、Stevie Wonder《I Just Called to Say I Love You》、Wham!《Last Christmas》、Laufey《Have Yourself a Merry Little Christmas》、moon tang《Santa Baby》，自动轮播循环</p>
     <div class="btnrow">
       <button class="primary" id="btnEnterCam" style="min-height:46px;padding:10px 22px;font-size:15px">📷 开启摄像头进入</button>
       <button id="btnEnterMouse" style="min-height:46px;padding:10px 22px;font-size:15px">✋ 不用摄像头，先玩玩</button>
@@ -505,7 +712,7 @@ scene.fog = new THREE.FogExp2(0x04120d, 0.028);
 var camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 200);
 camera.position.set(0, 3.4, 13.5);
 camera.lookAt(0, 3.2, 0);
-var renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+var renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.setClearColor(0x04120d, 1);
@@ -1103,6 +1310,90 @@ $('btnClearPhotos').addEventListener('click', function(){
   photoSprites = []; setStatus('照片已清除', true);
 });
 
+/* ---------------- 页面背景：上传图片更换背景（sata2） ----------------
+   原理：图片放在 WebGL 画布下方的 DOM 层（#customBg），启用时把
+   渲染器清屏改为全透明并隐藏默认双层城市街景，树/雪/老人都在
+   透明画布之上照常渲染。遮罩层（#customBgShade）压暗背景，
+   保证亮图片上粒子树的对比度。图片只用本机 ObjectURL，
+   不上传、不保存，刷新即恢复默认街景。 */
+var customBgURL = null;
+function updateBgShade(){
+  var shade = $('customBgShade'); if (!shade) return;
+  var on = document.body.classList.contains('has-custom-bg');
+  var dim = parseInt(($('bgDimRange') || {}).value || '35', 10);
+  shade.style.opacity = on ? String(Math.max(0, Math.min(70, dim)) / 100) : '0';
+}
+function markActiveBgPreset(url){
+  var btns = document.querySelectorAll('.bg-preset');
+  for (var i=0;i<btns.length;i++){
+    btns[i].classList.toggle('active', btns[i].getAttribute('data-bg') === url);
+  }
+}
+function applyCustomBg(url, name){
+  var bg = $('customBg'); if (!bg) return;
+  bg.style.backgroundImage = 'url("' + url + '")';
+  bg.style.backgroundSize = 'cover';              // 内置与上传图统一：按屏幕铺满、居中裁切，不变形不留白
+  bg.style.backgroundPosition = 'center';
+  bg.classList.add('on');
+  document.body.classList.add('has-custom-bg');
+  renderer.setClearColor(0x000000, 0);
+  if (typeof cityGroupA !== 'undefined' && cityGroupA) cityGroupA.visible = false;
+  if (typeof cityGroupB !== 'undefined' && cityGroupB) cityGroupB.visible = false;
+  var thumb = $('bgThumb'); if (thumb) thumb.src = url;
+  var nm = $('bgName'); if (nm) nm.textContent = name || '自定义背景';
+  var pv = $('bgPreview'); if (pv) pv.classList.add('show');
+  var rst = $('btnBgReset'); if (rst) rst.disabled = false;
+  markActiveBgPreset(url);
+  updateBgShade();
+  window.__bgReady = true;
+  setStatus('页面背景已切换 🌄 —— 已按屏幕大小自动铺满裁切；不喜欢可点「恢复默认街景」', true);
+}
+function clearCustomBg(silent){
+  var bg = $('customBg');
+  if (bg){ bg.classList.remove('on'); bg.style.backgroundImage = ''; }
+  document.body.classList.remove('has-custom-bg');
+  renderer.setClearColor(0x04120d, 1);
+  if (typeof cityGroupA !== 'undefined' && cityGroupA) cityGroupA.visible = true;
+  if (typeof cityGroupB !== 'undefined' && cityGroupB) cityGroupB.visible = true;
+  if (customBgURL){ URL.revokeObjectURL(customBgURL); customBgURL = null; }
+  var thumb = $('bgThumb'); if (thumb) thumb.removeAttribute('src');
+  var pv = $('bgPreview'); if (pv) pv.classList.remove('show');
+  var rst = $('btnBgReset'); if (rst) rst.disabled = true;
+  markActiveBgPreset('');
+  updateBgShade();
+  if (!silent) setStatus('已恢复默认城市街景背景 🌃', true);
+}
+if ($('bgInput')) $('bgInput').addEventListener('change', function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.type && file.type.indexOf('image/') !== 0){ setStatus('这不是图片文件，换一张图片试试', false); return; }
+  var url = URL.createObjectURL(file);
+  var probe = new Image();
+  probe.onload = function(){
+    if (customBgURL) URL.revokeObjectURL(customBgURL);
+    customBgURL = url;
+    applyCustomBg(url, file.name || '自定义背景');
+  };
+  probe.onerror = function(){ URL.revokeObjectURL(url); setStatus('这张图片没读出来，换一张试试', false); };
+  probe.src = url;
+});
+if ($('btnBgReset')) $('btnBgReset').addEventListener('click', function(){ clearCustomBg(false); });
+if ($('btnBgRemove')) $('btnBgRemove').addEventListener('click', function(){ clearCustomBg(false); });
+if ($('bgDimRange')) $('bgDimRange').addEventListener('input', updateBgShade);
+/* 内置背景一键切换：与上传图共用 applyCustomBg（cover 居中裁切；
+   #customBg 是 fixed inset:0 + background-size:cover，窗口尺寸变化时
+   浏览器会自动按新尺寸重新裁切适配，无需额外处理） */
+(function(){
+  var btns = document.querySelectorAll('.bg-preset');
+  for (var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click', function(){
+      applyCustomBg(this.getAttribute('data-bg'), this.getAttribute('data-name') || '内置背景');
+    });
+  }
+})();
+window.__bgWired = true;
+
 /* ---------------- 状态与手势控制量 ---------------- */
 var bloom = 0, bloomTarget = 0;              // 0 聚拢 / 1 散开
 var rotY = 0, rotTarget = 0, spinVel = 0;
@@ -1157,10 +1448,9 @@ function setHeartTarget(on){
   if (!on && heartColorOn){ heartColorOn = false; applyLightMode(); }
 }
 
-/* ---------------- 特效层：半比心粉色爱心扩散 / 六六六彩虹糖豆 ----------------
-   独立 2D canvas 盖在 3D 画面之上（pointer-events:none 不挡操作）。
-   半比心：大小不一的粉色系爱心从画面中心向四周扩散、边飞边转边淡出；
-   六六六：彩虹色糖豆从画面上方与中心撒出，带重力落下、在底部弹跳后淡出。 */
+/* ---------------- 特效层：半比心爱心气球 / 六六六彩虹糖豆 ----------------
+   六六六的糖豆画在独立 2D canvas 上（pointer-events:none 不挡操作）；
+   半比心改走 DOM 气球层，逻辑在下方 spawnHeartBalloons / startLoveFinale。 */
 var fxCanvas = $('fxLayer'), fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
 var fxHearts = [], fxCandies = [], fxRunning = false, fxLastT = 0;
 var FX_PINKS = ['#ff5e8a','#ff7aa8','#ff9ec2','#ffb3cd','#ff3b6f','#ff8fab','#ffc2d4','#f78fb3'];
@@ -1181,23 +1471,227 @@ function drawHeartShape(g, s){
   g.bezierCurveTo(s*0.52, -s*0.18, 0, s*0.08, 0, s*0.34);
   g.closePath();
 }
-function spawnHeartBurst(){
+/* ---------------- 半比心新玩法：爱心气球升起 → 点击 → 爱心围圈 + LOVE 渐显 ----------------
+   气球是 DOM 元素（造型参考用户图二：红色卡通拟人爱心——笑脸、粉色
+   圆鼻子、两侧牵手小手臂，红渐变+高光+投影做出立体感；远近分层：
+   近大远小、远的略模糊且透明度更低），每次触发 9–11 个从画面底部升起、悬浮在画面内
+   持续上下浮动（位置带边距钳制、窗口缩放时重算，始终不出屏）；点任意
+   一个气球，所有气球一起啵啵破掉，红色爱心
+   从中心飞出围成一圈（参考图二），圈中间再渐显粉色气球字 LOVE 图片
+   （参考图三，用户原图去白底），宽度为画面宽度的三分之一，停留数秒淡出。 */
+var balloonLayer = $('balloonLayer');
+var balloonUID = 0;
+var balloonAutoTimer = 0;   // 气球升起悬浮满 5 秒无人点击 → 自动淡出消失
+var BALLOON_RATIO = 108 / 120;   // 气球 SVG 高宽比（角色爱心，无绳无气嘴）
+/* 气球造型：用户图二同款红色卡通拟人爱心——红渐变身子（高光+投影出
+   立体感）、圆点眼/眯眯眼/眨眼三种表情、粉色圆鼻子、微笑嘴，两侧棕色
+   小手臂伸出奶油色小手（牵手感）。variant 轮换表情，避免一排同脸。 */
+function balloonSVG(variant){
+  balloonUID++;
+  var g = 'hbg' + balloonUID, r = 'hbr' + balloonUID;
+  var heart = 'M50 88 C31 71 12 57 12 34 C12 18 24 8 37 8 C45 8 49 13 50 19 C51 13 55 8 63 8 C76 8 88 18 88 34 C88 57 69 71 50 88 Z';
+  var eyes, mouth;
+  if (variant === 1){            // 眯眯眼笑
+    eyes = '<path d="M41 40 Q46 34.5 51 40" stroke="#4a140d" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+         + '<path d="M69 40 Q74 34.5 79 40" stroke="#4a140d" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    mouth = '<path d="M52 59 Q60 68 68 59" stroke="#4a140d" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+  } else if (variant === 2){     // 一只眨眼
+    eyes = '<circle cx="46" cy="38" r="3.6" fill="#4a140d"/>'
+         + '<path d="M69 38 Q74 33.5 79 38" stroke="#4a140d" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    mouth = '<path d="M52 59 Q60 66 68 59" stroke="#4a140d" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+  } else {                       // 圆眼微笑
+    eyes = '<circle cx="46" cy="38" r="3.6" fill="#4a140d"/><circle cx="74" cy="38" r="3.6" fill="#4a140d"/>';
+    mouth = '<path d="M51 59 Q60 67 69 59" stroke="#4a140d" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 120 108" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="' + g + '" x1="0" y1="0" x2=".55" y2="1">'
+    + '<stop offset="0" stop-color="#ff7a5c"/><stop offset=".45" stop-color="#f2493f"/><stop offset="1" stop-color="#d92c22"/>'
+    + '</linearGradient>'
+    + '<radialGradient id="' + r + '" cx=".32" cy=".18" r=".8">'
+    + '<stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/>'
+    + '</radialGradient>'
+    + '</defs>'
+    + '<path d="M40 62 Q22 64 14 78" stroke="#8a5a33" stroke-width="10" fill="none" stroke-linecap="round"/>'
+    + '<path d="M80 62 Q98 64 106 78" stroke="#8a5a33" stroke-width="10" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="12" cy="80" r="7.6" fill="#fff6e0"/><circle cx="19" cy="84" r="6" fill="#ffedbe"/>'
+    + '<circle cx="108" cy="80" r="7.6" fill="#fff6e0"/><circle cx="101" cy="84" r="6" fill="#ffedbe"/>'
+    + '<g transform="translate(10,4)">'
+    + '<path d="' + heart + '" fill="url(#' + g + ')"/>'
+    + '<path d="' + heart + '" fill="url(#' + r + ')"/>'
+    + '<ellipse cx="60" cy="11" rx="4.6" ry="2.6" fill="#ff9ec4" opacity=".85" transform="rotate(18 60 11)"/>'
+    + '<ellipse cx="31" cy="25" rx="8.5" ry="4.8" fill="#ffffff" opacity=".5" transform="rotate(-22 31 25)"/>'
+    + eyes
+    + '<ellipse cx="60" cy="48" rx="7.4" ry="5.5" fill="#ff9ec4"/>'
+    + mouth
+    + '</g>'
+    + '</svg>';
+}
+function spawnHeartBalloons(){
+  if (!balloonLayer || loveActive) return;
+  if (balloonAutoTimer){ clearTimeout(balloonAutoTimer); balloonAutoTimer = 0; }
+  var W = innerWidth, H = innerHeight;
+  balloonLayer.innerHTML = '';                            // 每触发一次只留这一批，画面里始终 9–11 个
+  var maxRise = 0;                                        // 本批最慢的一个升到位的时长
+  var batch = 9 + Math.floor(Math.random()*3);            // 一批 9–11 个
+  for (var i=0;i<batch;i++){
+    (function(idx){
+      /* 远近分层：远的小、略模糊、透明度低且层级靠后；近的大、清晰、
+         完全不透明且层级靠前——大小、高低再各自随机，画面有纵深 */
+      var depth = Math.random();
+      var size, baseOp, blurPx, zi;
+      if (depth < 0.34){ size = 46 + Math.random()*20; baseOp = 0.55 + Math.random()*0.13; blurPx = 1.3; zi = 1; }
+      else if (depth < 0.70){ size = 68 + Math.random()*24; baseOp = 0.82 + Math.random()*0.08; blurPx = 0.5; zi = 2; }
+      else { size = 94 + Math.random()*36; baseOp = 1; blurPx = 0; zi = 3; }
+      var bh = size * BALLOON_RATIO;                      // 气球实际高度
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hballoon';
+      b.setAttribute('aria-label', '爱心气球，点我有惊喜');
+      b.style.width = size + 'px';
+      b.style.zIndex = zi;
+      b.style.opacity = baseOp.toFixed(2);
+      /* 悬浮带：上方留 18px、下方留 30px，再算上浮动幅度（±12px），气球整体不出屏 */
+      var maxX = Math.max(6, W - size - 12);
+      var x = 6 + Math.random()*Math.max(10, maxX - 6);
+      var topMin = 18, topMax = Math.max(topMin, Math.min(H*0.52, H - bh - 30));
+      var targetY = topMin + Math.random()*(topMax - topMin);
+      b.dataset.fx = (W - size) > 0 ? (x/(W - size)).toFixed(3) : '0';
+      b.dataset.fy = (H - bh) > 0 ? (targetY/(H - bh)).toFixed(3) : '0';
+      b.dataset.sz = size;
+      b.style.transform = 'translate(' + x + 'px,' + (H + 40) + 'px)';
+      b.innerHTML = '<span class="hb-float" style="animation-duration:' + (3.4 + Math.random()*1.8).toFixed(2) + 's;animation-delay:-' + (Math.random()*3).toFixed(2) + 's' + (blurPx ? ';filter:blur(' + blurPx + 'px)' : '') + '">'
+        + '<span class="hb-in" style="animation-duration:' + (3 + Math.random()*1.8).toFixed(2) + 's;animation-delay:-' + (Math.random()*2).toFixed(2) + 's">' + balloonSVG(idx % 3) + '</span></span>';
+      b.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        startLoveFinale();
+      });
+      balloonLayer.appendChild(b);
+      var dur = 2600 + Math.random()*1500 + idx*130;      // 错落升起
+      if (dur > maxRise) maxRise = dur;
+      b.style.transitionDuration = dur + 'ms';
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        b.style.transform = 'translate(' + x + 'px,' + targetY + 'px)';
+      }); });
+      setTimeout(function(){ b.style.transitionDuration = ''; }, dur + 80);
+    })(i);
+  }
+  /* 全部升起悬浮后开始计时：5 秒内没点任何气球，就自动淡出消失 */
+  balloonAutoTimer = setTimeout(dismissBalloons, maxRise + 5000);
+}
+/* 气球悬浮满 5 秒无人点击：整批淡出消失（点了任意气球走 LOVE 收尾，不走这里） */
+function dismissBalloons(){
+  balloonAutoTimer = 0;
+  if (!balloonLayer || loveActive) return;
+  var bs = balloonLayer.querySelectorAll('.hballoon');
+  if (!bs.length) return;
+  for (var i=0;i<bs.length;i++){
+    bs[i].style.pointerEvents = 'none';
+    bs[i].style.transition = 'opacity .6s ease';
+    bs[i].style.opacity = '0';
+  }
+  setTimeout(function(){
+    if (!loveActive && balloonLayer) balloonLayer.innerHTML = '';
+  }, 700);
+}
+/* 窗口尺寸变化时按比例重算悬浮位置，气球仍不出屏 */
+addEventListener('resize', function(){
+  if (!balloonLayer) return;
+  var bs = balloonLayer.querySelectorAll('.hballoon');
+  for (var i=0;i<bs.length;i++){
+    var b = bs[i], sz = parseFloat(b.dataset.sz || '80'), bh = sz*BALLOON_RATIO;
+    var x = Math.max(4, Math.min(innerWidth - sz - 4, parseFloat(b.dataset.fx || '0') * Math.max(0, innerWidth - sz)));
+    var y = Math.max(14, Math.min(innerHeight - bh - 26, parseFloat(b.dataset.fy || '0') * Math.max(0, innerHeight - bh)));
+    var keep = b.style.transition;
+    b.style.transition = 'none';
+    b.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    void b.offsetWidth;
+    b.style.transition = keep;
+  }
+});
+function spawnPopSparkles(x, y, size){
   if (!fxCtx) return;
-  var cx = innerWidth/2, cy = innerHeight*0.44;
-  var n = 46 + Math.floor(Math.random()*16);
-  for (var i=0;i<n;i++){
-    var a = Math.random()*Math.PI*2;
-    var sp = 90 + Math.random()*430;                       // 向四周扩散的速度，远近不一
+  for (var i=0;i<7;i++){
+    var a = Math.random()*Math.PI*2, sp = 40 + Math.random()*130;
     fxHearts.push({
-      x: cx + (Math.random()-0.5)*36, y: cy + (Math.random()-0.5)*36,
-      vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 46,
-      s: 9 + Math.random()*40,                               // 大小不一：9–49px
-      rot: (Math.random()-0.5)*1.2, vr: (Math.random()-0.5)*2.4,
+      x: x, y: y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 30,
+      s: 6 + Math.random()*Math.max(8, size*0.16),
+      rot: (Math.random()-0.5), vr: (Math.random()-0.5)*3,
       color: FX_PINKS[Math.floor(Math.random()*FX_PINKS.length)],
-      life: 0, ttl: 1.7 + Math.random()*1.1
+      life: 0, ttl: 0.55 + Math.random()*0.4
     });
   }
   startFxLoop();
+}
+function popBalloon(b, delay){
+  setTimeout(function(){
+    if (!b.parentNode) return;
+    var r = b.getBoundingClientRect();
+    b.classList.add('pop');
+    b.style.transitionDuration = '.18s';
+    b.style.transform = b.style.transform + ' scale(1.3)';
+    b.style.opacity = '0';
+    spawnPopSparkles(r.left + r.width/2, r.top + r.height*0.32, r.width);
+    setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 210);
+  }, delay || 0);
+}
+/* 收尾画面：爱心围圈 + LOVE 渐显 */
+var loveFinaleEl = $('loveFinale'), loveRingEl = $('loveRing'), loveImgEl = $('loveImg');
+var loveActive = false, loveTimers = [];
+function ringHeartSVG(){
+  return '<svg viewBox="0 0 100 96" aria-hidden="true">'
+    + '<path d="M50 88 C31 71 12 57 12 34 C12 18 24 8 37 8 C45 8 49 13 50 19 C51 13 55 8 63 8 C76 8 88 18 88 34 C88 57 69 71 50 88 Z" fill="#f2493f"/>'
+    + '<circle cx="37" cy="37" r="4.2" fill="#5b1d16"/><circle cx="63" cy="37" r="4.2" fill="#5b1d16"/>'
+    + '<ellipse cx="50" cy="47" rx="7.5" ry="5.6" fill="#ff9ec4"/>'
+    + '<path d="M40 59 Q50 67 60 59" stroke="#5b1d16" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    + '<ellipse cx="30" cy="24" rx="8" ry="4.6" fill="#ffffff" opacity=".35" transform="rotate(-22 30 24)"/>'
+    + '</svg>';
+}
+function startLoveFinale(){
+  if (loveActive || !loveFinaleEl) return;
+  loveActive = true;
+  if (balloonAutoTimer){ clearTimeout(balloonAutoTimer); balloonAutoTimer = 0; }   // 已点中气球：取消 5 秒自动消失
+  var bs = balloonLayer ? balloonLayer.querySelectorAll('.hballoon') : [];
+  for (var i=0;i<bs.length;i++) popBalloon(bs[i], i*55);   // 所有气球错落破掉
+  loveRingEl.innerHTML = '';
+  var R = Math.max(118, Math.min(innerWidth, innerHeight) * 0.295);
+  var hs = Math.max(44, Math.min(innerWidth, innerHeight) * 0.088);
+  var N = 10, hearts = [];
+  for (var k=0;k<N;k++){
+    var s = document.createElement('span');
+    s.className = 'ring-heart';
+    var sz = hs * (0.82 + Math.random()*0.4);
+    s.style.width = sz + 'px'; s.style.height = (sz*0.96) + 'px';
+    s.style.transitionDelay = (k*45) + 'ms';
+    s.innerHTML = ringHeartSVG();
+    loveRingEl.appendChild(s); hearts.push(s);
+  }
+  loveImgEl.style.width = Math.round(innerWidth/3) + 'px';  // LOVE 大小 = 画面宽度的三分之一
+  loveFinaleEl.classList.remove('bye');
+  loveFinaleEl.classList.add('show');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    for (var k=0;k<hearts.length;k++){
+      var ang = -Math.PI/2 + k*(Math.PI*2/N);
+      var x = Math.cos(ang)*R, y = Math.sin(ang)*R*0.92;
+      var rot = (Math.random()-0.5)*22;
+      hearts[k].style.opacity = '1';
+      hearts[k].style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg) scale(1)';
+    }
+  }); });
+  loveTimers.push(setTimeout(function(){ loveFinaleEl.classList.add('love-in'); }, 620));
+  loveTimers.push(setTimeout(endLoveFinale, 6400));
+  setGesture('💗 半比心', '爱心围成一圈 · LOVE 送给你', 'halfheart');
+  setStatus('点中气球啦 —— 爱心围成一圈，LOVE 送给你 💗', true);
+}
+function endLoveFinale(){
+  if (!loveActive) return;
+  for (var i=0;i<loveTimers.length;i++) clearTimeout(loveTimers[i]);
+  loveTimers = [];
+  loveFinaleEl.classList.add('bye');
+  loveTimers.push(setTimeout(function(){
+    loveFinaleEl.classList.remove('show', 'love-in', 'bye');
+    loveRingEl.innerHTML = '';
+    loveActive = false;
+  }, 680));
 }
 function spawnCandyRain(){
   if (!fxCtx) return;
@@ -1271,14 +1765,83 @@ function fxStep(now){
 }
 /* 按钮 / 手势共用的触发入口 */
 function triggerHalfHeart(){
-  spawnHeartBurst();
-  setGesture('💗 半比心', '粉色爱心正从画面中心向四周扩散', 'halfheart');
-  setStatus('半比心识别成功 —— 粉色爱心从画面中心向四周扩散中 💗', true);
+  spawnHeartBalloons();
+  setGesture('💗 半比心', '爱心气球升起悬浮中 · 上下浮动不出屏，点任意一个有惊喜', 'halfheart');
+  setStatus('半比心识别成功 —— 9–11 个红色爱心小伙伴升起来啦，近大远小错落着，点任意一个试试 🎈', true);
 }
+/* ---------------- 六六六新玩法：输入英文名 → 卷曲手写体名字秀 ----------------
+   触发后先弹出英文提示输入框（What's your name?）；确认后名字以
+   Pacifico 卷曲手写体（近似参考图的 Pink Champagne Curly Swirly）
+   无背景直接悬浮在画面中央：金色立体字先绕 Y 轴旋转两圈（720°）
+   落定，随后金黄色的「★ 666 ★」与一圈金黄星星、黄色小「6」才
+   浮现环绕闪烁，停留数秒淡出；点画面可提前关闭。 */
+var sixName = '', nameShowTimer = 0, namePromptOpen = false;
+var namePromptEl = $('namePrompt'), namePromptInput = $('namePromptInput'), namePromptHint = $('namePromptHint');
+var nameShowEl = $('nameShow'), nameShowWord = $('nameShowWord'), nameOrbitEl = $('nameOrbit');
+function openNamePrompt(){
+  if (!namePromptEl || namePromptOpen) return;
+  namePromptOpen = true;
+  var panelVal = $('name666Input') ? $('name666Input').value.trim() : '';
+  namePromptInput.value = panelVal || sixName || '';
+  namePromptHint.textContent = '';
+  namePromptEl.classList.add('show');
+  setTimeout(function(){ try { namePromptInput.focus(); namePromptInput.select(); } catch(e){} }, 60);
+}
+function closeNamePrompt(){
+  namePromptOpen = false;
+  if (namePromptEl) namePromptEl.classList.remove('show');
+}
+function showNameShow(name){
+  if (!nameShowEl) return;
+  sixName = name;
+  if ($('name666Input')) $('name666Input').value = name;
+  nameShowWord.textContent = name;
+  var len = Math.max(1, name.length);
+  nameShowWord.style.fontSize = Math.round(Math.max(34, Math.min(84, 620 / Math.pow(len, 0.82)))) + 'px';
+  nameOrbitEl.innerHTML = '';
+  var items = [];
+  for (var si = 0; si < 9; si++) items.push({ t:'star', ch: si % 3 === 2 ? '✦' : '★', yel: si % 2 === 1 });
+  for (var xi = 0; xi < 8; xi++) items.push({ t:'six', ch:'6' });
+  for (var k = 0; k < items.length; k++){
+    var it = items[k], sp = document.createElement('span');
+    var ang = (k / items.length) * Math.PI * 2 - Math.PI / 2;
+    var rx = 50 + Math.cos(ang) * 56, ry = 50 + Math.sin(ang) * 62;
+    sp.className = 'orb ' + it.t + (it.yel ? ' yel' : '');
+    sp.textContent = it.ch;
+    sp.style.left = rx.toFixed(1) + '%';
+    sp.style.top = ry.toFixed(1) + '%';
+    sp.style.fontSize = (it.t === 'six' ? 19 + Math.random() * 13 : 15 + Math.random() * 17).toFixed(0) + 'px';
+    sp.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + 's,' + (-Math.random() * 3).toFixed(2) + 's';
+    sp.style.transform = 'translate(-50%,-50%) rotate(' + ((Math.random() - 0.5) * 36).toFixed(0) + 'deg)';
+    nameOrbitEl.appendChild(sp);
+  }
+  nameShowEl.classList.remove('bye');
+  nameShowEl.classList.add('show');
+  clearTimeout(nameShowTimer);
+  nameShowTimer = setTimeout(hideNameShow, 7500);
+  setGesture('🤙 六六六', '「' + name + '」· 星星和小 6 环绕中', 'six');
+  setStatus('六六六 —— 你的名字「' + name + '」立体旋转两圈，金黄 666 和星星登场啦 ✨', true);
+}
+function hideNameShow(){
+  if (!nameShowEl || !nameShowEl.classList.contains('show')) return;
+  clearTimeout(nameShowTimer);
+  nameShowEl.classList.add('bye');
+  setTimeout(function(){ nameShowEl.classList.remove('show', 'bye'); }, 600);
+}
+function submitNamePrompt(){
+  var v = (namePromptInput.value || '').trim();
+  if (!v){ namePromptHint.textContent = 'Please type your name first ✍️'; try { namePromptInput.focus(); } catch(e){} return; }
+  closeNamePrompt();
+  showNameShow(v);
+}
+if ($('btnNameShow')) $('btnNameShow').addEventListener('click', submitNamePrompt);
+if ($('btnNameCancel')) $('btnNameCancel').addEventListener('click', closeNamePrompt);
+if (namePromptInput) namePromptInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') submitNamePrompt(); if (e.key === 'Escape') closeNamePrompt(); });
+if (nameShowEl) nameShowEl.addEventListener('click', hideNameShow);
 function trigger666(){
-  spawnCandyRain();
-  setGesture('🤙 六六六', '彩虹糖豆撒下来啦', 'six');
-  setStatus('六六六识别成功 —— 彩虹糖豆出现啦 🌈🍬', true);
+  openNamePrompt();
+  setGesture('🤙 六六六', "What's your name? 输入英文名，变成卷曲手写体", 'six');
+  setStatus("六六六识别成功 —— 请输入你的英文名（What's your name?），它会变成卷曲手写体，周围环绕星星和黄色小 6 ✨", true);
 }
 
 /* ---------------- 散开重置：每次散开清空树上所有挂饰 ----------------
@@ -1472,7 +2035,7 @@ $('btnLight').addEventListener('click', function(){ lightMode++; applyLightMode(
 $('bloomRange').addEventListener('input', function(e){ bloomTarget = e.target.value/100; });
 
 /* 新手势特效的按钮模拟：比心切换粒子爱心（再点一次恢复成树），
-   半比心 / 六六六点一次触发一次扩散 / 糖豆 */
+   半比心点一次放出一批爱心气球 / 六六六点一次弹出英文名输入框 */
 var heartBtnTimer = 0;
 $('btnHeart').addEventListener('click', function(){
   clearTimeout(heartBtnTimer);
@@ -1621,37 +2184,92 @@ function isPeaceGesture(lm, f){
   var spread = dist(lm[8], lm[12]) / palm;
   return f.ratios[0] > 1.03 && f.ratios[1] > 1.03 && f.ratios[2] < 1.10 && f.ratios[3] < 1.10 && spread > 0.22;
 }
-/* ❤️ 比心（手指比心）：拇指指尖(4)与食指指尖(8)捏合贴近，其余三指蜷起。
-   与 OK 的区别：OK 是中/无名/小指伸直，比心是这三指蜷起，所以不会串。
-   距离按手掌大小（腕→中指根）归一化，手离镜头远近都不影响判定。 */
-function isFingerHeart(lm, f){
+/* ============================================================
+   比心 / 半比心 / 六六六 三合一互斥分类器
+   ------------------------------------------------------------
+   旧版三个独立布尔判定互相打架，是「容易搞混」的根源：
+   ① 比心与半比心只靠一个指尖距离阈值（0.30 / 0.38）硬切，中间
+      是死区，关键点抖动时逐帧在两类之间跳；
+   ② 六六六的比值兜底太松（小指比值 >1.04 就算伸直），半比心时
+      小指没蜷紧就会误报六六六；
+   ③ 三者都没有用「关节弯曲角」这个最稳的特征。
+   新版改成一个互斥分类器，一帧只输出一个结论，判据用三组真正
+   能把三者分开的特征：
+   · 指尖距 tip = 拇指尖(4)–食指尖(8) 距离 ÷ 掌长：比心≈贴合、
+     半比心＝明显分开成弧、六六六＝拇指伸远离蜷起的食指最远；
+   · 关节角（根–PIP–指尖夹角）：>150° 伸直、<135° 蜷起，比
+     到手腕的距离比值稳得多，不受手倾斜影响；
+   · 小指是否伸直：只有六六六伸小指，比心/半比心必须蜷着。
+   两类之间的过渡带（tip 0.28–0.42）故意判为「无」，再叠加
+   下面的连续帧稳定器，抖动帧不会在三者之间乱跳。
+============================================================ */
+function jointAngle(lm, a, b, c){
+  var v1x = lm[a].x - lm[b].x, v1y = lm[a].y - lm[b].y;
+  var v2x = lm[c].x - lm[b].x, v2y = lm[c].y - lm[b].y;
+  var n1 = Math.sqrt(v1x*v1x + v1y*v1y), n2 = Math.sqrt(v2x*v2x + v2y*v2y);
+  if (n1 < 1e-6 || n2 < 1e-6) return 180;
+  var cs = (v1x*v2x + v1y*v2y) / (n1 * n2);
+  cs = Math.max(-1, Math.min(1, cs));
+  return Math.acos(cs) * 180 / Math.PI;
+}
+/* 返回 'heart' | 'half' | 'six' | null（一帧至多一个） */
+function classifyTrio(lm, f){
   function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
   var palm = dist(lm[0], lm[9]);
-  if (!(palm > 1e-6)) return false;
+  if (!(palm > 1e-6)) return null;
   var tip = dist(lm[4], lm[8]) / palm;
-  return tip < 0.30 && !f.fingers[1] && !f.fingers[2] && !f.fingers[3];
+  var aI = jointAngle(lm, 5, 6, 8);      // 食指弯曲角
+  var aM = jointAngle(lm, 9, 10, 12);    // 中指
+  var aR = jointAngle(lm, 13, 14, 16);   // 无名指
+  var aP = jointAngle(lm, 17, 18, 20);   // 小指
+  var midCurled = aM < 135, ringCurled = aR < 135, pinkyCurled = aP < 135;
+  var pinkyExt = aP > 150;
+  var threeDown = midCurled && ringCurled && pinkyCurled;
+  /* 🤙 六六六先判：小指伸直是它独有的硬标志，再加拇指伸出、
+     食/中/无名蜷起、且拇指尖离蜷起的食指尖够远（>0.45）——
+     最后一条把它和两个比心彻底分开（比心时两指尖必然靠近）。 */
+  if (pinkyExt && f.thumb && aI < 135 && midCurled && ringCurled && tip > 0.45) return 'six';
+  /* ❤️ 比心：两指尖捏合贴紧（<0.28），食指弯过拇指，其余三指
+     蜷起且小指没有伸直（小指伸直只属于六六六）。 */
+  if (tip < 0.28 && threeDown && aI < 158) return 'heart';
+  /* 💗 半比心：两指尖明显分开（>0.42）张成弧，食指半弯
+     （100°–160°：没伸直、也没蜷到底），拇指伸出，其余三指蜷起。 */
+  if (tip > 0.42 && tip < 1.05 && threeDown && f.thumb && aI >= 100 && aI < 160) return 'half';
+  return null;
 }
-/* 💗 半比心：单手拇指与食指张开成半个心的弧形——指尖分开（不捏合）、
-   食指弯曲成弧（指尖没有完全伸直、也没有完全蜷回），其余三指蜷起，
-   拇指伸出。与比心的区别只在指尖距离与食指弯曲程度：捏合=比心，
-   张开成弧=半比心。 */
-function isHalfHeart(lm, f){
-  function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
-  var palm = dist(lm[0], lm[9]);
-  if (!(palm > 1e-6)) return false;
-  var tip = dist(lm[4], lm[8]) / palm;
-  if (tip < 0.38 || tip > 1.05) return false;                 // 太近是比心、太远是普通张手
-  if (f.fingers[1] || f.fingers[2] || f.fingers[3]) return false;
-  if (!f.thumb) return false;
-  if (!f.ratios) return false;
-  return f.ratios[0] > 0.86 && f.ratios[0] < 1.14;            // 食指半弯成弧，没伸直也没蜷到底
+/* 连续帧稳定器：同一结论连续 3 帧才生效，换结论也要连续 3 帧，
+   结论消失要连续 6 帧才撤销——关键点抖动和换手势的过渡帧
+   不会再让三个特效互相误触发。 */
+var trioCur = null, trioCand = null, trioCandN = 0, trioNullN = 0;
+function smoothTrio(raw){
+  if (raw){
+    trioNullN = 0;
+    if (raw === trioCur){ trioCand = null; trioCandN = 0; return trioCur; }
+    if (raw === trioCand) trioCandN++; else { trioCand = raw; trioCandN = 1; }
+    if (trioCandN >= 3){ trioCur = raw; trioCand = null; trioCandN = 0; }
+  } else {
+    trioCand = null; trioCandN = 0;
+    if (trioCur){ trioNullN++; if (trioNullN >= 6){ trioCur = null; trioNullN = 0; } }
+  }
+  return trioCur;
 }
-/* 🤙 六六六：只伸大拇指 + 小指，其余三指（食/中/无名）蜷起——
-   就是打电话/「六」的手势。主判据之外加比值兜底，手指略弯也能认。 */
-function is666Gesture(lm, f){
-  if (f.thumb && f.fingers[3] && !f.fingers[0] && !f.fingers[1] && !f.fingers[2]) return true;
-  if (!f.ratios || !f.thumb) return false;
-  return f.ratios[3] > 1.04 && f.ratios[0] < 1.10 && f.ratios[1] < 1.10 && f.ratios[2] < 1.10;
+function resetTrio(){ trioCur = null; trioCand = null; trioCandN = 0; trioNullN = 0; }
+/* 训练匹配（严格版）：专供三手势特效用。旧版 classifyTrained 只看
+   最近样本、阈值 0.9 太松——这三个姿势在 63 维向量里本来就很像
+   （差别只在拇指/食指/小指几个点），最近邻经常选错，还和几何判定
+   平级 OR，错一次就串。严格版要求：最近距离 <0.75，且比「不同
+   标签」的最近距离至少近 25%，分不开就当没匹配到。 */
+function classifyTrainedStrict(vec){
+  if (!trainSamples.length) return null;
+  var best = null, bestD = 1e9, secondD = 1e9;
+  trainSamples.forEach(function(smp){
+    var d = vecDist(vec, smp.vec);
+    if (d < bestD){ if (best && best.label !== smp.label) secondD = Math.min(secondD, bestD); bestD = d; best = smp; }
+    else if (!best || smp.label !== best.label){ secondD = Math.min(secondD, d); }
+  });
+  if (!best || bestD >= 0.75) return null;
+  if (secondD < 1e8 && bestD > secondD * 0.75) return null;
+  return { label: best.label, dist: bestD };
 }
 /* 训练标签 → 新手势特效的映射：用户在训练区采过「比心 / 半比心 /
    六六六」样本时，识别到对应名字直接触发同名特效（先判半比心，
@@ -1720,13 +2338,19 @@ function onResults(results){
        这正是「比耶识别不出来、灯光不变色」的原因。现在提到计数分支之前、
        不受训练匹配拦截，保持约 0.3 秒触发一次换色，同一次手势不重复触发。 */
     var isPeace = isPeaceGesture(lm, f);
-    /* 新手势：比心 / 半比心 / 六六六——内置几何判定 + 训练标签映射两条路，
-       任一命中都算；排在训练通用分支之前，避免被训练匹配吞掉效果 */
+    /* 新手势：比心 / 半比心 / 六六六——几何互斥分类（经连续帧稳定）
+       优先，训练标签只在几何判不出时用严格匹配补位。旧版两条路平级
+       OR、且按 心>半>六 的顺序抢答，是三者互相误报的主因。 */
     var trained = classifyTrained(vec);
-    var trainedFx = trained ? trainedFxKind(trained.label) : null;
-    var effHeart = isFingerHeart(lm, f) || trainedFx === 'heart';
-    var effHalf = !effHeart && (isHalfHeart(lm, f) || trainedFx === 'half');
-    var effSix = !effHeart && !effHalf && (is666Gesture(lm, f) || trainedFx === 'six');
+    var geoTrio = smoothTrio(classifyTrio(lm, f));
+    var trainedFx = null;
+    if (!geoTrio){
+      var trainedStrict = classifyTrainedStrict(vec);
+      trainedFx = trainedStrict ? trainedFxKind(trainedStrict.label) : null;
+    }
+    var effHeart = geoTrio === 'heart' || trainedFx === 'heart';
+    var effHalf = geoTrio === 'half' || trainedFx === 'half';
+    var effSix = geoTrio === 'six' || trainedFx === 'six';
     if (!effHalf){ halfSince = 0; halfFired = false; }
     if (!effSix){ sixSince = 0; sixFired = false; }
     if (!effHeart && heartFromGesture){ heartFromGesture = false; setHeartTarget(false); }
@@ -1741,7 +2365,7 @@ function onResults(results){
         halfFired = true; halfCooldown = now + 1700;
         triggerHalfHeart();
       } else {
-        setGesture('💗 半比心', halfFired ? '粉色爱心扩散中 · 放下手再比一次' : '识别到了！保持一下，粉色爱心马上扩散…', 'halfheart');
+        setGesture('💗 半比心', halfFired ? '爱心气球悬浮中 · 点任意一个气球有惊喜' : '识别到了！保持一下，爱心气球马上来…', 'halfheart');
       }
       lastGesture = 'halfheart'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     } else if (effSix){
@@ -1750,7 +2374,7 @@ function onResults(results){
         sixFired = true; sixCooldown = now + 1700;
         trigger666();
       } else {
-        setGesture('🤙 六六六', sixFired ? '彩虹糖豆撒下啦 · 放下手再比一次' : '识别到了！保持一下，彩虹糖豆马上来…', 'six');
+        setGesture('🤙 六六六', sixFired ? "输入框已弹出 · What's your name?" : '识别到了！保持一下，输入框马上来…', 'six');
       }
       lastGesture = 'six'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     } else if (trained && !isOK && !isPeace){
@@ -1792,6 +2416,7 @@ function onResults(results){
     $('btnTrain').disabled = true;
     prevPalmAngle = null; prevHandX = null; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     halfSince = 0; halfFired = false; sixSince = 0; sixFired = false;
+    resetTrio();
     if (heartFromGesture){ heartFromGesture = false; setHeartTarget(false); }
     if (lastGesture !== 'none'){ setGesture('未检测到手', '把手放进画面，或用鼠标拖动旋转', ''); lastGesture = 'none'; }
   }
@@ -2605,6 +3230,284 @@ function celebrate(){
   smSpinVel += 0.42;
   if (hook && snowman) burst(new THREE.Vector3(snowman.position.x, 2.4, snowman.position.z));
 }
+
+/* ---------------- 连点雪人：大雪铺满全屏 → 魔法棒在真实雪面书写 Merry Christmas To You ----------------
+   触发：1.6 秒内快速点中雪人 4 下（或控制台模拟按钮）。
+   流程：上百片大小不一的真实雪花从上而下飘落、大雪盖满全屏（背景是
+   真实雪面照片 assets/snow-surface.jpg，严格参考图三：细腻雪粒、冰晶
+   闪光、蓝灰微影）→ 停留约 1.7 秒 → 魔法棒沿字形从左到右逐行书写：
+   棒身细长金棕、棒尖爆开冰蓝白星光、棒尾朝向右边，划过处拖出一道蓝色
+   粒子轨迹；文字逐字母浮现，字体严格参考图二的粗壮卷曲花体（Lobster
+   Two），字号放大，字母是半透明冰蓝玻璃填充 + 白色玻璃描边 + 上压痕
+   下高光，像透明玻璃字压进真实雪里，两侧卷曲花饰与四角星光在写完后
+   浮现。约 11 秒后自动返回，轻点任意处可提前返回。 */
+var smMagicBusy = false, smTimers = [], smRaf = 0, smTip = { x: 0, y: 0 };
+function smLater(fn, ms){ smTimers.push(setTimeout(fn, ms)); }
+/* 真实雪面照片（参考图三）：预加载后铺满 smCanvas 作背景，未就绪时用程序化雪面兜底 */
+var smSnowImg = new Image();
+var smSnowReady = false;
+smSnowImg.onload = function(){ smSnowReady = true; if (smMagicBusy) paintSnowSurface(); };
+smSnowImg.src = 'assets/asset-307f60be4d8a.jpg';
+function paintSnowSurface(){
+  var c = $('smCanvas'); if (!c) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr);
+  var tc = $('smTrail');
+  if (tc){ tc.width = Math.round(innerWidth * dpr); tc.height = Math.round(innerHeight * dpr); }
+  var g = c.getContext('2d'); if (!g) return;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var grad = g.createLinearGradient(0, 0, 0, innerHeight);
+  grad.addColorStop(0, '#f5f9fd'); grad.addColorStop(0.5, '#eaf2f9'); grad.addColorStop(1, '#dbe8f4');
+  g.fillStyle = grad; g.fillRect(0, 0, innerWidth, innerHeight);
+  if (smSnowReady){
+    /* 真实雪面照片 cover 铺满：等比缩放裁切、居中，和图三一样整屏都是雪 */
+    var iw = smSnowImg.naturalWidth || smSnowImg.width, ih = smSnowImg.naturalHeight || smSnowImg.height;
+    var sc = Math.max(innerWidth / iw, innerHeight / ih);
+    var dw = iw * sc, dh = ih * sc;
+    g.drawImage(smSnowImg, (innerWidth - dw) / 2, (innerHeight - dh) / 2, dw, dh);
+    /* 轻覆一层冰蓝白，把照片色调往图三的清透浅蓝白拉 */
+    g.fillStyle = 'rgba(228,240,252,.12)'; g.fillRect(0, 0, innerWidth, innerHeight);
+  } else {
+    /* 兜底：柔和的雪包明暗 */
+    for (var i = 0; i < 240; i++){
+      var x = Math.random() * innerWidth, y = Math.random() * innerHeight;
+      var r = 24 + Math.random() * 80;
+      var rg = g.createRadialGradient(x, y, 0, x, y, r);
+      if (Math.random() < 0.55){ rg.addColorStop(0, 'rgba(255,255,255,.20)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); }
+      else { rg.addColorStop(0, 'rgba(150,180,215,.13)'); rg.addColorStop(1, 'rgba(150,180,215,0)'); }
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+    }
+  }
+  /* 雪粒颗粒（在照片上再叠一层细闪，强化真实雪的颗粒感） */
+  for (var j = 0; j < 2600; j++){
+    var sx = Math.random() * innerWidth, sy = Math.random() * innerHeight;
+    g.fillStyle = Math.random() < 0.6 ? 'rgba(255,255,255,' + (0.25 + Math.random() * 0.45).toFixed(2) + ')' : 'rgba(168,198,228,' + (0.18 + Math.random() * 0.3).toFixed(2) + ')';
+    g.fillRect(sx, sy, 1.4, 1.4);
+  }
+  /* 冰晶闪光点（小十字星） */
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.1;
+  for (var k = 0; k < 64; k++){
+    var cx = Math.random() * innerWidth, cy = Math.random() * innerHeight, cs = 2 + Math.random() * 3.4;
+    g.globalAlpha = 0.35 + Math.random() * 0.55;
+    g.beginPath();
+    g.moveTo(cx - cs, cy); g.lineTo(cx + cs, cy);
+    g.moveTo(cx, cy - cs); g.lineTo(cx, cy + cs);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function buildFallFlakes(){
+  var fall = $('smFall'); if (!fall) return;
+  fall.innerHTML = '';
+  /* 大雪：上百片雪花从上而下飘落——远的小而虚、近的大而亮，落速与摇摆各异 */
+  var n = reduced ? 18 : 110;
+  for (var i = 0; i < n; i++){
+    var f = document.createElement('i');
+    var depth = Math.random();
+    var size = depth < 0.4 ? (3 + Math.random() * 3.5) : (depth < 0.8 ? (5.5 + Math.random() * 4.5) : (9 + Math.random() * 7));
+    f.style.width = size.toFixed(1) + 'px';
+    f.style.height = size.toFixed(1) + 'px';
+    f.style.left = (Math.random() * 100).toFixed(1) + '%';
+    f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    if (depth < 0.4) f.style.filter = 'blur(1.2px)';
+    f.style.animationDuration = (4.5 + Math.random() * 5).toFixed(1) + 's';
+    f.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
+    fall.appendChild(f);
+  }
+}
+var SM_BLUES = ['#2f7fe0', '#3b82f6', '#60a5fa', '#1e6fd9', '#7db4ff'];
+function spawnSpark(x, y){
+  var box = $('smSparks'); if (!box) return;
+  var s = document.createElement('i');
+  s.textContent = Math.random() < 0.78 ? '✦' : '✧';
+  s.style.left = (x + (Math.random() - 0.5) * 22) + 'px';
+  s.style.top = (y + (Math.random() - 0.5) * 22) + 'px';
+  s.style.fontSize = (8 + Math.random() * 9).toFixed(0) + 'px';
+  s.style.color = SM_BLUES[Math.floor(Math.random() * SM_BLUES.length)];   // 蓝色星光粒子
+  s.style.textShadow = '0 0 9px rgba(80,150,255,.95),0 0 3px rgba(190,220,255,.9)';
+  box.appendChild(s);
+  setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 900);
+}
+/* ---- 魔法棒蓝色粒子拖尾：棒尖划过处留下一道蓝色粒子带，
+   蓝色星点与光尘沿轨迹不断生灭、缓缓下沉消散 ---- */
+var smTrailParts = [], smTrailRaf = 0, smTrailLast = 0;
+var smGlowSprite = (function(){
+  var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  var gg = cv.getContext('2d');
+  var rg = gg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(235,246,255,1)');
+  rg.addColorStop(0.3, 'rgba(96,165,250,.9)');
+  rg.addColorStop(0.65, 'rgba(59,130,246,.45)');
+  rg.addColorStop(1, 'rgba(37,99,235,0)');
+  gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64);
+  return cv;
+})();
+function spawnTrail(x, y){
+  for (var i = 0; i < 4; i++){
+    smTrailParts.push({
+      x: x + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 16,
+      vx: (Math.random() - 0.5) * 24, vy: (Math.random() - 0.5) * 18 + 7,
+      r: 1 + Math.random() * 2.6, star: Math.random() < 0.34,
+      col: SM_BLUES[Math.floor(Math.random() * SM_BLUES.length)],
+      rot: Math.random() * 3.14, vr: (Math.random() - 0.5) * 2.4,
+      life: 0, ttl: 0.7 + Math.random() * 0.9
+    });
+  }
+  if (smTrailParts.length > 520) smTrailParts.splice(0, smTrailParts.length - 520);
+}
+function drawTrailStar(g, x, y, r, rot, alpha, col){
+  g.save();
+  g.translate(x, y); g.rotate(rot);
+  g.globalAlpha = alpha;
+  g.fillStyle = col || '#60a5fa';
+  g.beginPath();
+  g.moveTo(0, -r);
+  g.quadraticCurveTo(r * 0.16, -r * 0.16, r, 0);
+  g.quadraticCurveTo(r * 0.16, r * 0.16, 0, r);
+  g.quadraticCurveTo(-r * 0.16, r * 0.16, -r, 0);
+  g.quadraticCurveTo(-r * 0.16, -r * 0.16, 0, -r);
+  g.fill();
+  g.restore();
+}
+function smTrailFrame(now){
+  var t = $('smTrail');
+  if (!t){ smTrailRaf = 0; return; }
+  var g = t.getContext('2d'); if (!g){ smTrailRaf = 0; return; }
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  var dt = Math.min(0.05, smTrailLast ? (now - smTrailLast) / 1000 : 0.016);
+  smTrailLast = now;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, innerWidth, innerHeight);
+  for (var i = smTrailParts.length - 1; i >= 0; i--){
+    var p = smTrailParts[i];
+    p.life += dt;
+    if (p.life >= p.ttl){ smTrailParts.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    var k = 1 - p.life / p.ttl, a = k * k;
+    if (p.star){
+      drawTrailStar(g, p.x, p.y, p.r * 4.2, p.rot, a, p.col);
+    } else {
+      g.globalAlpha = a;
+      var s = p.r * 7;
+      g.drawImage(smGlowSprite, p.x - s / 2, p.y - s / 2, s, s);
+    }
+  }
+  g.globalAlpha = 1;
+  if (smMagicBusy || smTrailParts.length) smTrailRaf = requestAnimationFrame(smTrailFrame);
+  else { smTrailRaf = 0; smTrailLast = 0; g.clearRect(0, 0, innerWidth, innerHeight); }
+}
+function startTrailLoop(){
+  if (!smTrailRaf) smTrailRaf = requestAnimationFrame(smTrailFrame);
+}
+function placeWand(x, y){
+  var wand = $('smWand'); if (!wand) return;
+  smTip.x = x; smTip.y = y;
+  wand.style.opacity = '1';
+  /* 棒已水平镜像：棒尖星光中心在 (50,38)、棒尾（握柄末端）朝向右下方——尾巴朝右；
+     让棒尖正好落在笔尖位置 */
+  wand.style.transform = 'translate(' + (x - 50).toFixed(1) + 'px,' + (y - 38).toFixed(1) + 'px) rotate(5deg)';
+  spawnTrail(x, y);   // 棒尖每划过一帧，就撒下一把蓝色粒子（蓝色拖尾）
+}
+/* 把三行字拆成逐个字母：字母初始完全隐藏，写到哪个才显示哪个——
+   严格从左到右、从上到下（Merry → Christmas → To You） */
+function splitSmLetters(){
+  ['smWord1', 'smWord2', 'smWord3'].forEach(function(id){
+    var w = $(id); if (!w || w.getAttribute('data-split')) return;
+    var txt = w.textContent; w.textContent = '';
+    for (var i = 0; i < txt.length; i++){
+      var s = document.createElement('span');
+      s.className = 'sm-letter'; s.textContent = txt.charAt(i) === ' ' ? ' ' : txt.charAt(i);
+      w.appendChild(s);
+    }
+    w.setAttribute('data-split', '1');
+  });
+}
+splitSmLetters();
+function writeAllLetters(done){
+  var letters = Array.prototype.slice.call(document.querySelectorAll('#snowMagic .sm-letter'));
+  if (!letters.length){ if (done) done(); return; }
+  if (reduced){
+    letters.forEach(function(l){ l.classList.add('on'); });
+    if (done) done();
+    return;
+  }
+  var i = 0, per = 205, prev = null;
+  function stepLetter(){
+    if (i >= letters.length){ if (done) done(); return; }
+    var el = letters[i];
+    var r = el.getBoundingClientRect();
+    var tx = r.left + r.width * 0.5, ty = r.top + r.height * 0.58;
+    var from = prev || { x: tx - 34, y: ty + 6 };
+    var t0 = performance.now(), shown = false;
+    function anim(now){
+      var p = Math.min(1, (now - t0) / per);
+      var x = from.x + (tx - from.x) * p;
+      var y = from.y + (ty - from.y) * p - Math.sin(p * Math.PI) * 4;
+      placeWand(x, y);
+      if (p >= 0.5 && !shown){ shown = true; el.classList.add('on'); if (Math.random() < 0.65) spawnSpark(x, y); }
+      if (p < 1) smRaf = requestAnimationFrame(anim);
+      else { prev = { x: tx, y: ty }; i++; stepLetter(); }
+    }
+    smRaf = requestAnimationFrame(anim);
+  }
+  stepLetter();
+}
+function finishWrite(){
+  var ov = $('snowMagic'), wand = $('smWand');
+  if (wand) wand.style.opacity = '0';
+  if (ov) ov.classList.add('written');
+  var w2 = $('smWord3');
+  if (w2){
+    var r = w2.getBoundingClientRect();
+    for (var i = 0; i < 18; i++) spawnSpark(r.left + Math.random() * r.width, r.top + Math.random() * r.height, i % 4 === 0);
+  }
+  say('魔法棒在雪地上写好了「Merry Christmas To You」🪄 轻点任意处回到圣诞树');
+}
+function hideSnowMagic(){
+  var ov = $('snowMagic'); if (!ov || !smMagicBusy) return;
+  smTimers.forEach(clearTimeout); smTimers = [];
+  if (smRaf) cancelAnimationFrame(smRaf);
+  ov.classList.remove('show'); ov.classList.remove('written');
+  ov.setAttribute('aria-hidden', 'true');
+  var wand = $('smWand'); if (wand) wand.style.opacity = '0';
+  smLater(function(){ smMagicBusy = false; }, 750);
+}
+function showSnowMagic(){
+  if (smMagicBusy) return;
+  var ov = $('snowMagic'); if (!ov) return;
+  smMagicBusy = true;
+  paintSnowSurface();
+  buildFallFlakes();
+  smTrailParts = [];
+  startTrailLoop();
+  ov.classList.remove('written');
+  splitSmLetters();
+  /* 书写开始前画面上不出现任何文字：所有字母先完全隐藏 */
+  Array.prototype.forEach.call(ov.querySelectorAll('.sm-letter'), function(l){ l.classList.remove('on'); });
+  ov.classList.add('show');
+  ov.setAttribute('aria-hidden', 'false');
+  say('雪人被你点得开心极了 ❄ 大雪铺满全屏，魔法棒马上要在雪地上写字…');
+  /* 雪铺满后停留约 1.7 秒，再开始逐字母书写（从左到右、从上到下） */
+  smLater(function(){ writeAllLetters(finishWrite); }, reduced ? 350 : 1700);
+  smLater(hideSnowMagic, 11500);
+}
+var smTapTimes = [];
+function noteSnowmanTap(){
+  var now = performance.now();
+  smTapTimes = smTapTimes.filter(function(t){ return now - t < 1600; });
+  smTapTimes.push(now);
+  if (smTapTimes.length >= 4){
+    smTapTimes = [];
+    showSnowMagic();
+  } else if (smTapTimes.length >= 2 && !smMagicBusy){
+    say('再快速点雪人 ' + (4 - smTapTimes.length) + ' 下，会有雪地魔法 ✨');
+  }
+}
+(function(){
+  var ov = $('snowMagic');
+  if (ov) ov.addEventListener('pointerdown', function(){ hideSnowMagic(); });
+  addEventListener('resize', function(){ if (smMagicBusy) paintSnowSurface(); });
+})();
 var easeOutBack = function(x){ var c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 var easeOutCubic = function(x){ return 1 - Math.pow(1 - x, 3); };
 
@@ -2709,6 +3612,7 @@ if (hook && hook.renderer){
     if (!snowman || building) return;
     var hit = rayHitsSnowman(e);
     if (hit){
+      noteSnowmanTap();
       var lp = snowman.worldToLocal(hit.point.clone());
       if (lp.y > 1.70){
         smDrag = { mode: 'rot', x: e.clientX };
@@ -2771,6 +3675,8 @@ if (btn) btn.addEventListener('click', function(){
     say('雪人转了个圈 ⛄ 拖身体可在雪地上任意拖放 · 拖头旋转 · 悬停滚轮放大缩小');
   }
 });
+var btnMagic = $('btnSnowMagic');
+if (btnMagic) btnMagic.addEventListener('click', showSnowMagic);
 })();
 </script>
 <script>
@@ -3184,6 +4090,60 @@ if (btnReset) btnReset.addEventListener('click', function(){
       else audio.play().then(function(){ on2 = true; paint(); }).catch(function(){});
     });
     paint();
+  }
+  /* 背景上传兜底：主脚本未接线（window.__bgWired 未置位）时，
+     这里只做 DOM 层换背景，保证入口可用；主脚本正常时不重复接线 */
+  if (!window.__bgWired){
+    var fbURL = null;
+    function fbShade(){
+      var sh = $('customBgShade'); if (!sh) return;
+      var onBg = document.body.classList.contains('has-custom-bg');
+      var dim = parseInt(($('bgDimRange') || {}).value || '35', 10);
+      sh.style.opacity = onBg ? String(Math.max(0, Math.min(70, dim)) / 100) : '0';
+    }
+    function fbMark(url){
+      document.querySelectorAll('.bg-preset').forEach(function(b){
+        b.classList.toggle('active', b.getAttribute('data-bg') === url);
+      });
+    }
+    function fbApply(url, name){
+      var bg = $('customBg'); if (!bg) return;
+      bg.style.backgroundImage = 'url("' + url + '")';
+      bg.style.backgroundSize = 'cover';
+      bg.style.backgroundPosition = 'center';
+      bg.classList.add('on');
+      document.body.classList.add('has-custom-bg');
+      var th = $('bgThumb'); if (th) th.src = url;
+      var nm = $('bgName'); if (nm) nm.textContent = name || '自定义背景';
+      var pv = $('bgPreview'); if (pv) pv.classList.add('show');
+      var rst = $('btnBgReset'); if (rst) rst.disabled = false;
+      fbMark(url);
+      fbShade();
+    }
+    function fbClear(){
+      var bg = $('customBg'); if (bg){ bg.classList.remove('on'); bg.style.backgroundImage = ''; }
+      document.body.classList.remove('has-custom-bg');
+      if (fbURL){ URL.revokeObjectURL(fbURL); fbURL = null; }
+      var pv = $('bgPreview'); if (pv) pv.classList.remove('show');
+      var rst = $('btnBgReset'); if (rst) rst.disabled = true;
+      fbMark('');
+      fbShade();
+    }
+    on('bgInput', 'change', function(e){
+      var f = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      if (fbURL) URL.revokeObjectURL(fbURL);
+      fbURL = URL.createObjectURL(f);
+      fbApply(fbURL, f.name || '自定义背景');
+    });
+    document.querySelectorAll('.bg-preset').forEach(function(b){
+      b.addEventListener('click', function(){
+        fbApply(b.getAttribute('data-bg'), b.getAttribute('data-name') || '内置背景');
+      });
+    });
+    on('btnBgReset', 'click', fbClear);
+    on('btnBgRemove', 'click', fbClear);
+    on('bgDimRange', 'input', fbShade);
   }
 })();
 </script>
