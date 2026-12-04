@@ -83,8 +83,8 @@
   .status .ok{color:#8df0b6}.status .warn{color:#ffc9a3}
 
   /* ---------- 底部手势指南 ---------- */
-  .guide{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw;transition:opacity .5s}
-  .chip{padding:8px 13px;border-radius:999px;background:rgba(6,22,17,.66);border:1px solid rgba(255,255,255,.12);font-size:12px;color:var(--muted);backdrop-filter:blur(8px);white-space:nowrap}
+  .guide{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:96vw;transition:opacity .5s}
+  .chip{padding:4px 8px;border-radius:999px;background:rgba(6,22,17,.66);border:1px solid rgba(255,255,255,.12);font-size:9px;line-height:1.35;color:var(--muted);backdrop-filter:blur(8px);white-space:nowrap}
   .chip b{color:#ffe9b0;font-weight:700}
   .chip.active{border-color:var(--gold);color:#fff;background:rgba(80,58,10,.55)}
 
@@ -101,15 +101,15 @@
 
   /* ---------- 净屏模式 ---------- */
   body.clean .panel,body.clean .topbar,body.clean .guide,body.clean .cam-wrap{opacity:0;pointer-events:none}
-  .exit-clean{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:13;display:none;min-height:52px;padding:13px 22px;font-size:15px;font-weight:700;background:rgba(6,22,17,.85);border:1px solid var(--gold);color:#ffe9b0;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+  .exit-clean{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:13;display:none;min-height:34px;padding:6px 13px;font-size:12.5px;font-weight:700;background:rgba(6,22,17,.85);border:1px solid var(--gold);color:#ffe9b0;box-shadow:0 8px 20px rgba(0,0,0,.5)}
   body.clean .exit-clean{display:inline-flex}
-  /* 净屏入口：常驻画面右下角的金色大按钮（像网页的缩小/收起键），不用再去面板里翻 */
-  .clean-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;min-height:52px;padding:13px 22px;border-radius:999px;background:linear-gradient(180deg,#f6d789,#dfae4e);color:#2a1c05;border:1px solid rgba(255,233,176,.85);font-size:15px;font-weight:800;letter-spacing:.06em;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-  .clean-fab:hover{background:linear-gradient(180deg,#ffe49a,#eec25e)}
-  body.clean .clean-fab,body.gated .clean-fab{display:none}
+  /* 净屏入口：固定在屏幕右下角，小尺寸，不遮挡圣诞树；进入净屏后自动隐藏，只留退出按钮 */
+  .panel-clean-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:34px;padding:6px 13px;justify-content:center;border-radius:999px;background:linear-gradient(180deg,#f6d789,#dfae4e);color:#2a1c05;border:1px solid rgba(255,233,176,.85);font-size:12.5px;font-weight:800;letter-spacing:.04em;line-height:1;z-index:12;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  .panel-clean-btn:hover{background:linear-gradient(180deg,#ffe49a,#eec25e)}
+  body.clean .panel-clean-btn,body.gated .panel-clean-btn{display:none}
   /* 面板右上角的收起键（— / ＋）：点一下把控制台收成一条，像窗口最小化 */
   .panel-min-btn{position:absolute;top:10px;right:10px;width:36px;min-height:32px;padding:0;justify-content:center;border-radius:10px;font-size:16px;font-weight:700;line-height:1;z-index:2}
-  .panel h2{padding-right:44px}
+  .panel h2{padding-right:48px}
   .panel.min>*:not(h2):not(.panel-min-btn){display:none!important}
 
   /* ---------- 摄像头打不开时的醒目提示卡（手机上也能看清） ---------- */
@@ -356,7 +356,7 @@
     .title p{letter-spacing:.16em;font-size:11px}
     .cam-tag{display:none}
     .guide{display:none}
-    .clean-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:50px;padding:12px 20px}
+    .panel-clean-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     .exit-clean{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     #camToast{top:64px}
     .gate{padding:14px;overflow-y:auto}
@@ -467,7 +467,7 @@
 <aside class="panel" id="panel">
   <button class="panel-min-btn" id="btnPanelMin" title="收起面板" aria-label="收起面板">—</button>
   <h2>🎄 控制台<span class="ver-badge small">版本 sata2</span></h2>
-  <p class="desc">开启摄像头后，对着镜头做手势就能操控这棵树。没有摄像头也没关系，下面的按钮和滑杆都能玩。</p>
+  <p class="desc">点「开启摄像头识别」，对着镜头做手势操控；没有摄像头，用下面的按钮和滑杆玩。</p>
 
   <div class="btnrow">
     <button class="primary" id="btnCam">📷 开启摄像头识别</button>
@@ -475,7 +475,7 @@
   </div>
 
   <div class="field">
-    <label>🎶 音乐列表 · 点哪首播哪首，播完自动连播下一首</label>
+    <label>🎶 音乐列表 · 点哪首播哪首</label>
     <div class="playlist" id="playlist">
       <button class="track" data-track="0" type="button">
         <span class="no">1</span>
@@ -535,12 +535,14 @@
     <button id="btnClean">🌌 净屏观赏</button>
     <button id="btnSanta">🎅 召唤圣诞老人</button>
     <button id="btnSnowman">⛄ 堆雪人</button>
+    <button id="btnSmZoomIn">➕ 雪人放大</button>
+    <button id="btnSmZoomOut">➖ 雪人缩小</button>
     <button id="btnSnowMagic">🪄 雪地魔法字（模拟连点雪人）</button>
   </div>
-  <p class="desc" style="margin:-4px 0 12px">⛄ 雪人堆好后，<b style="color:#ffe9b0">快速连点雪人 4 下</b>（1.6 秒内）：上百片雪花从上而下飘落、大雪铺满全屏，整屏变成真实雪面，停留约两秒后，一支细长魔法棒（棒尾朝右）会拖着蓝色粒子拖尾，在雪面上一笔一笔、从左到右从上到下写出压进雪里的透明玻璃花体大字「Merry Christmas To You」（字体是图二那种粗壮卷曲花体，书写时画面上不出现其他文字），写完轻点任意处返回。</p>
+  <p class="desc" style="margin:-4px 0 12px">⛄ 堆好雪人后，<b style="color:#ffe9b0">快速连点雪人 4 下</b>触发雪地魔法字，写完点任意处返回。</p>
 
   <div class="field">
-    <label>🌄 页面背景 · 内置背景一键切换 / 上传图片更换背景（sata2 新增）</label>
+    <label>🌄 页面背景 · 点图切换 / 上传图片换背景</label>
     <div class="bg-presets" id="bgPresets">
       <button type="button" class="bg-preset" data-bg="assets/asset-f6749584c820.jpg" data-name="圣诞小镇（内置背景）"><img src="assets/asset-f6749584c820.jpg" alt="圣诞小镇背景预览" /><span>🎨 圣诞小镇</span></button>
       <button type="button" class="bg-preset" data-bg="assets/asset-e06edd678041.jpg" data-name="雪夜村庄（内置背景）"><img src="assets/asset-e06edd678041.jpg" alt="雪夜村庄背景预览" /><span>🏘️ 雪夜村庄</span></button>
@@ -552,15 +554,15 @@
     </div>
     <div class="bg-preview" id="bgPreview">
       <img id="bgThumb" alt="当前背景预览" />
-      <div class="bg-meta"><span class="bg-name" id="bgName">未选择</span><span class="bg-sub">当前背景 · 仅本次打开有效</span></div>
+      <div class="bg-meta"><span class="bg-name" id="bgName">未选择</span><span class="bg-sub">当前背景</span></div>
       <button id="btnBgRemove" type="button">✕ 移除</button>
     </div>
     <div class="slider-row" style="margin-top:8px"><span>背景更亮</span><input type="range" id="bgDimRange" min="0" max="70" value="35" /><span>压暗保树</span></div>
-    <p class="desc" style="margin:8px 0 0">点上方任意一张内置图即可换背景，也可以上传自己的图片。所有背景都会按你的屏幕大小自动铺满裁切（居中、不变形、不留白边），窗口大小变化时自动重新适配。换背景后默认的城市街景会隐藏，圣诞树、积雪、圣诞老人和所有手势照常。上传的图片只在你本机浏览器里显示，不会上传；刷新页面后恢复默认街景。</p>
+    <p class="desc" style="margin:8px 0 0">点内置图或上传图片换背景；滑杆调背景亮度；刷新页面恢复默认街景。</p>
   </div>
 
   <div class="field">
-    <label>🖼️ 照片挂上树（可多选，自动挂到树上）</label>
+    <label>🖼️ 照片挂上树（可多选）</label>
     <div class="btnrow" style="margin:0">
       <label class="file-btn">📷 选择照片<input type="file" id="photoInput" accept="image/*" multiple /></label>
       <button id="btnClearPhotos">清除照片</button>
@@ -568,7 +570,7 @@
   </div>
 
   <div class="field">
-    <label>🧑‍🎄 小助手头像 · 上传人物照片做成专属小人，拆到礼物时它帮你挂上树</label>
+    <label>🧑‍🎄 小助手头像 · 上传人物照片做专属小人</label>
     <div class="btnrow" style="margin:0">
       <label class="file-btn">📷 上传头像<input type="file" id="avatarInput" accept="image/*" /></label>
       <button id="btnAvatarReset">用回默认小助手</button>
@@ -594,23 +596,23 @@
       <button id="btn666">🤙 六六六 · 名字星光秀</button>
     </div>
     <div class="field" style="margin-top:10px">
-      <label for="name666Input">✨ Your name in English · 六六六会把这个名字变成卷曲手写体展示</label>
+      <label for="name666Input">✨ Your name in English · 六六六要用的英文名</label>
       <input type="text" id="name666Input" maxlength="18" placeholder="Type your name in English…" autocomplete="off" />
     </div>
-    <p class="desc" style="margin:8px 0 0">摄像头识别（三个手势最容易混，按这三点区分最稳）：<b style="color:#ffe9b0">比心</b>＝拇指与食指<b>指尖捏合贴紧、不留缝</b>、其余三指蜷起，保持住粒子就聚成爱心，松开恢复成树；<b style="color:#ffe9b0">半比心</b>＝拇指与食指张开成半个心的弧形、<b>指尖明显分开留出空隙</b>、其余三指蜷起，触发后 9–11 个红色卡通爱心（笑脸、粉鼻子、牵手小手臂）从画面底部升起、大小高低错落、近大远小，悬浮在画面里上下浮动（不会飘出屏幕），<b>点任意一个气球</b>，爱心会围成一圈、中间渐显出大大的粉色「LOVE」；不点的话，气球悬浮 5 秒后会自己淡出消失；<b style="color:#ffe9b0">六六六</b>＝<b>大拇指和小指都伸直</b>、其余三指蜷紧（拇指离食指越远越好认），触发后弹出英文输入框（What's your name?），输入你的英文名后，名字会变成粉色香槟卷曲手写体、深棕色大字居中展示，周围环绕柠檬黄星星和黄色小「6」。你在下方训练区采过「比心 / 半比心 / 六六六」样本的，识别到对应名字也会触发同样的特效。</p>
+    <p class="desc" style="margin:8px 0 0"><b style="color:#ffe9b0">比心</b>＝拇指食指指尖捏紧、其余三指蜷起；<b style="color:#ffe9b0">半比心</b>＝拇指食指张开留空隙、其余三指蜷起，点气球看 LOVE；<b style="color:#ffe9b0">六六六</b>＝大拇指小指伸直、其余三指蜷紧，再输入英文名。</p>
   </div>
 
   <div class="field">
-    <label for="trainLabel">🧠 手势训练（简化版）· 给当前姿势起个名，多摆几次点「采集样本」</label>
+    <label for="trainLabel">🧠 手势训练 · 给姿势起名，点「采集样本」</label>
     <input type="text" id="trainLabel" maxlength="10" placeholder="例如：比心 / 点赞 / 剪刀手" />
     <div class="btnrow" style="margin-top:8px">
       <button id="btnTrain" disabled>＋ 采集样本</button>
       <button id="btnClearTrain">清空训练集</button>
     </div>
-    <div class="train-list" id="trainList">训练集为空。采集后，识别会优先匹配你训练的姿势。</div>
+    <div class="train-list" id="trainList">训练集为空。</div>
   </div>
 
-  <div class="status" id="statusBox">状态：<span class="warn">摄像头未开启</span> —— 点上方按钮授权后开始识别；拒绝授权时可用鼠标 / 按钮游玩。</div>
+  <div class="status" id="statusBox">状态：<span class="warn">摄像头未开启</span> —— 点上方按钮授权，或用鼠标 / 按钮游玩。</div>
 </aside>
 
 <div class="guide" id="guide">
@@ -623,7 +625,7 @@
   <div class="chip" data-g="halfheart"><b>💗 半比心</b> 爱心气球升起 · 点气球有惊喜</div>
   <div class="chip" data-g="six"><b>🤙 六六六</b> 输入英文名 · 卷曲字体 + 星星小 6</div>
   <div class="chip"><b>🎅 点圣诞老人</b> 抛礼盒 · <b>🎁 点礼盒</b> 开祝福</div>
-  <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>悬停滚轮</b> 缩放雪人 · <b>快速连点雪人 4 下</b> 全屏雪 + 魔法棒写 Merry Christmas To You</div>
+  <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>滚轮 / ＋－按钮</b> 缩放雪人（高度不超过雪地） · <b>快速连点雪人 4 下</b> 全屏雪 + 魔法棒写 Merry Christmas To You</div>
 </div>
 
 <!-- 圣诞老人飞行组：麋鹿 + 雪橇 + 老人，礼盒也落在这一层 -->
@@ -707,7 +709,7 @@
 
 <audio id="bgmAudio" src="assets/asset-83ecefd93aab.mp3" preload="auto"></audio>
 
-<button class="clean-fab" id="btnCleanFab">🌌 净屏观赏</button>
+<button class="panel-clean-btn" id="btnCleanPanel" title="净屏观赏" aria-label="净屏观赏">🌌 净屏观赏</button>
 <button class="exit-clean" id="btnExitClean">✕ 退出净屏</button>
 
 <div class="gate" id="gate">
@@ -774,7 +776,7 @@ function makeEnvTexture(){
 var pmremGen = new THREE.PMREMGenerator(renderer);
 var envMap = pmremGen.fromEquirectangular(makeEnvTexture()).texture;
 
-/* --- 真实阴影：平行光 + 软阴影，底座/树干/金星都会在雪地上落影 --- */
+/* --- 真实阴影：平行光 + 软阴影，树冠/金星都会在雪地上落影 --- */
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 var sunLight = new THREE.DirectionalLight(0xfff1d6, 0.85);
@@ -804,7 +806,23 @@ function glowTexture(){
 }
 var softTex = glowTexture();
 
-var COUNT = 9000;
+/* 树形轮廓：经典圣诞树锥形——半径随高度平滑、单调地收窄，由上而下
+   自然过渡，没有台阶和鼓包。treeProfile(t)：t=0 树根 → 1 树顶，用
+   略带外凸的平滑锥面（指数 0.92）代替直线锥；底部只在贴地 10% 内
+   极轻微展开（≤+8%），且用 smoothstep 并入锥面、无折点，枝叶仍直接
+   铺到地面（无底座），但整体保持标准圣诞树形。treeTier 是很轻的
+   枝层起伏（±4%），只给表面一点层次感，不改变轮廓走向。
+   高度 treeY 全程线性，粒子不再在底部压缩堆积。 */
+function treeProfile(t){
+  var cone = Math.pow(1 - t, 0.92);
+  var u = Math.max(0, (0.10 - t) / 0.10);
+  var ground = 1 + 0.08 * u * u * (3 - 2 * u);
+  return cone * ground;
+}
+function treeTier(t){ return 1 + 0.04 * Math.sin(t * Math.PI * 6 + 0.6); }
+function treeY(t, base, h){ return base + t * h; }
+
+var COUNT = 16500;
 var treePos = new Float32Array(COUNT*3), scatPos = new Float32Array(COUNT*3);
 var colors = new Float32Array(COUNT*3);
 var palette = [
@@ -814,14 +832,12 @@ var palette = [
 ];
 var cTmp = new THREE.Color();
 for (var i=0;i<COUNT;i++){
-  var t = Math.pow(Math.random(), 0.78);            // 0 树根 → 1 树顶
-  var y = t * 7.2 + 0.6;
-  // 分层裙摆轮廓：6 层枝叶波浪，树形更饱满、有层次
-  var tier = 1 + 0.13 * Math.sin(t * Math.PI * 6 + 0.6);
+  var t = 1 - Math.sqrt(Math.random());             // 0 树根 → 1 树顶，全高连续分布：每层粒子数与该层周长成正比，表面密度自上而下均匀、过渡连续
+  var y = treeY(t, 0.05, 7.75);                     // 高度线性分布，最底层落到地面（无底座）
   var depth = Math.random();
   var fill = depth < 0.42 ? (0.25 + 0.55*Math.random()) : (0.88 + Math.random()*0.22); // 内芯填充 + 表面壳
-  var radius = (1-t) * 3.15 * tier * fill;
-  var ang = t * Math.PI * 16 + Math.random()*1.4;   // 螺旋
+  var radius = treeProfile(t) * 3.15 * treeTier(t) * fill; // 统一平滑锥形轮廓：上窄下宽、自然收分
+  var ang = Math.random()*Math.PI*2;                // 整圈均匀分布，不留螺旋空缺
   var x = Math.cos(ang)*radius, z = Math.sin(ang)*radius;
   treePos[i*3]=x; treePos[i*3+1]=y; treePos[i*3+2]=z;
   // 散开形态：球形星云
@@ -857,19 +873,18 @@ for (var hi=0; hi<COUNT; hi++) heartPoint(heartPos, hi);
 var geo = new THREE.BufferGeometry();
 geo.setAttribute('position', new THREE.BufferAttribute(treePos.slice(), 3));
 geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-var points = new THREE.Points(geo, new THREE.PointsMaterial({ size:0.17, map:softTex, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending }));
+var points = new THREE.Points(geo, new THREE.PointsMaterial({ size:0.185, map:softTex, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending }));
 treeGroup.add(points);
 
 /* --- 彩灯层：更大更亮的发光点，单独一层做呼吸闪烁 --- */
-var LCOUNT = 700;
+var LCOUNT = 1250;
 var lightTree = new Float32Array(LCOUNT*3), lightScat = new Float32Array(LCOUNT*3);
 var lightColors = new Float32Array(LCOUNT*3);
 var lightPhase = new Float32Array(LCOUNT);
 for (var li=0; li<LCOUNT; li++){
-  var lt = Math.pow(Math.random(), 0.85);
-  var ly = lt * 7.2 + 0.65;
-  var ltier = 1 + 0.13 * Math.sin(lt * Math.PI * 6 + 0.6);
-  var lr = (1-lt) * 3.15 * ltier * 1.04;
+  var lt = 1 - Math.sqrt(Math.random());
+  var ly = treeY(lt, 0.12, 7.68);
+  var lr = treeProfile(lt) * 3.15 * treeTier(lt) * 1.03;
   var la = Math.random()*Math.PI*2;
   lightTree[li*3]=Math.cos(la)*lr; lightTree[li*3+1]=ly; lightTree[li*3+2]=Math.sin(la)*lr;
   var lth = Math.random()*Math.PI*2, lph = Math.acos(2*Math.random()-1), lrr = 3.4 + Math.random()*4.4;
@@ -889,13 +904,12 @@ var lightPoints = new THREE.Points(lightGeo, new THREE.PointsMaterial({ size:0.3
 treeGroup.add(lightPoints);
 
 /* --- 金色螺旋灯带：从树根盘旋到树顶 --- */
-var GCOUNT = 420;
+var GCOUNT = 560;
 var garlandPos = new Float32Array(GCOUNT*3);
 for (var gi2=0; gi2<GCOUNT; gi2++){
   var gt = gi2/(GCOUNT-1);
-  var gy = gt * 7.0 + 0.75;
-  var gtier = 1 + 0.13 * Math.sin(gt * Math.PI * 6 + 0.6);
-  var gr = (1-gt) * 3.15 * gtier * 1.07;
+  var gy = treeY(gt, 0.20, 7.55);
+  var gr = treeProfile(gt) * 3.15 * treeTier(gt) * 1.05;
   var ga = gt * Math.PI * 10;   // 5 圈
   garlandPos[gi2*3]=Math.cos(ga)*gr; garlandPos[gi2*3+1]=gy; garlandPos[gi2*3+2]=Math.sin(ga)*gr;
 }
@@ -910,11 +924,10 @@ var ornGeo = new THREE.SphereGeometry(0.11, 14, 12);
 var ornMats = [0xe23b2e, 0xffc93c, 0x3f8cff, 0xe8ecf2, 0xff7ab0].map(function(hex){
   return new THREE.MeshStandardMaterial({ color:hex, roughness:0.25, metalness:0.55, emissive:hex, emissiveIntensity:0.25, envMap:envMap, envMapIntensity:0.7 });
 });
-for (var oi=0; oi<52; oi++){
-  var ot = 0.08 + Math.random()*0.82;
-  var oy = ot * 7.2 + 0.6;
-  var otier = 1 + 0.13 * Math.sin(ot * Math.PI * 6 + 0.6);
-  var orad = (1-ot) * 3.15 * otier * 1.02;
+for (var oi=0; oi<68; oi++){
+  var ot = 0.06 + Math.random()*0.86;
+  var oy = treeY(ot, 0.05, 7.75);
+  var orad = treeProfile(ot) * 3.15 * treeTier(ot) * 1.02;
   var oa = Math.random()*Math.PI*2;
   var ball = new THREE.Mesh(ornGeo, ornMats[oi % ornMats.length]);
   ball.position.set(Math.cos(oa)*orad, oy, Math.sin(oa)*orad);
@@ -933,66 +946,10 @@ var shadowCatcher = new THREE.Mesh(
 shadowCatcher.rotation.x = -Math.PI/2; shadowCatcher.position.y = 0.012;
 shadowCatcher.receiveShadow = true; scene.add(shadowCatcher);
 
-/* --- 树干：实木树干（树皮纹理）直接立在雪地上，根部以雪堆衔接 --- */
-function barkTexture(){
-  var c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  var g = c.getContext('2d');
-  g.fillStyle = '#6d4525'; g.fillRect(0, 0, 256, 256);
-  for (var i = 0; i < 90; i++){
-    var x = Math.random()*256, w = 2 + Math.random()*7, dark = Math.random() < 0.62;
-    g.strokeStyle = dark ? 'rgba(43,26,12,0.55)' : 'rgba(146,102,58,0.5)';
-    g.lineWidth = w; g.beginPath(); g.moveTo(x, -8);
-    g.bezierCurveTo(x + (Math.random()*16-8), 80, x + (Math.random()*16-8), 170, x + (Math.random()*12-6), 264);
-    g.stroke();
-  }
-  for (var k = 0; k < 5; k++){
-    var kx = Math.random()*256, ky = Math.random()*256;
-    var kg = g.createRadialGradient(kx, ky, 1, kx, ky, 9 + Math.random()*7);
-    kg.addColorStop(0, 'rgba(30,17,7,0.85)'); kg.addColorStop(0.6, 'rgba(74,47,22,0.5)'); kg.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = kg; g.beginPath(); g.arc(kx, ky, 17, 0, 6.29); g.fill();
-  }
-  var tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 1);
-  return tex;
-}
-function woodTexture(){
-  var c = document.createElement('canvas'); c.width = 512; c.height = 256;
-  var g = c.getContext('2d');
-  g.fillStyle = '#7c4f27'; g.fillRect(0, 0, 512, 256);
-  var plankW = 512 / 9;
-  for (var p = 0; p < 9; p++){
-    var tone = 0.86 + Math.random()*0.3;
-    g.fillStyle = 'rgb(' + Math.round(124*tone) + ',' + Math.round(79*tone) + ',' + Math.round(39*tone) + ')';
-    g.fillRect(p*plankW, 0, plankW, 256);
-    for (var i = 0; i < 26; i++){
-      var gx = p*plankW + Math.random()*plankW;
-      g.strokeStyle = Math.random() < 0.6 ? 'rgba(52,30,12,0.35)' : 'rgba(196,144,84,0.32)';
-      g.lineWidth = 0.8 + Math.random()*1.6; g.beginPath(); g.moveTo(gx, 0);
-      g.bezierCurveTo(gx + (Math.random()*6-3), 85, gx + (Math.random()*6-3), 170, gx + (Math.random()*5-2.5), 256);
-      g.stroke();
-    }
-    g.fillStyle = 'rgba(24,12,4,0.65)'; g.fillRect(p*plankW - 1, 0, 2, 256);
-  }
-  var tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 1);
-  return tex;
-}
+/* 无底座：不建树干、不建根部雪堆圆盘——枝叶粒子最底层已落到 y≈0.05 并向外
+   铺开，整棵树直接铺在地面雪上。baseGroup 保留为空组，兼容动画循环里
+   「比心时隐藏底座」的 baseGroup.visible 切换（现在无任何可见物受影响）。 */
 var baseGroup = new THREE.Group(); treeGroup.add(baseGroup);
-var barkTex = barkTexture();
-/* 树干直接立在雪地上：加长树干、根部微微沉入雪面，无盆无托盘 */
-var trunk = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.16, 0.31, 1.6, 12),
-  new THREE.MeshStandardMaterial({ map:barkTex, bumpMap:barkTex, bumpScale:0.6, roughness:0.95, metalness:0 })
-);
-trunk.position.y = 0.74; trunk.castShadow = true; trunk.receiveShadow = true; baseGroup.add(trunk);
-/* 树干根部的雪堆衔接：压扁的雪丘环抱树根，过渡自然、承接阴影 */
-var snowMat = new THREE.MeshStandardMaterial({ color:0xf4faf6, roughness:0.92, metalness:0 });
-var snowMound = new THREE.Mesh(new THREE.SphereGeometry(0.66, 24, 16), snowMat);
-snowMound.scale.set(1, 0.24, 1); snowMound.position.y = 0.01;
-snowMound.receiveShadow = true; baseGroup.add(snowMound);
-var snowMound2 = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 14), snowMat);
-snowMound2.scale.set(1, 0.3, 1); snowMound2.position.set(0.1, 0.02, 0.06);
-snowMound2.receiveShadow = true; baseGroup.add(snowMound2);
 /* 黄铜材质：供树顶星的安装杆使用 */
 var brassMat = new THREE.MeshStandardMaterial({ color:0xd9a441, metalness:1.0, roughness:0.3, envMap:envMap, envMapIntensity:1.1 });
 
@@ -1093,9 +1050,9 @@ starGlow.scale.set(5.4, 5.4, 1); starGlow.position.set(0, 8.25, 0); treeGroup.ad
 
 /* --- 地面雪 --- */
 var snowGeo = new THREE.BufferGeometry();
-var snowPos = new Float32Array(900*3);
-for (var s2=0;s2<900;s2++){
-  var a2 = Math.random()*Math.PI*2, rad2 = Math.sqrt(Math.random())*8.5;
+var snowPos = new Float32Array(1600*3);
+for (var s2=0;s2<1600;s2++){
+  var a2 = Math.random()*Math.PI*2, rad2 = Math.sqrt(Math.random())*9.5;
   snowPos[s2*3]=Math.cos(a2)*rad2; snowPos[s2*3+1]=0.02; snowPos[s2*3+2]=Math.sin(a2)*rad2;
 }
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
@@ -1287,9 +1244,8 @@ function loadSticker(url, w, onReady){
 ].forEach(function(it){
   loadSticker(it.url, it.w, function(sp){
     if (treeDecorCleared) return;
-    var yy = it.t * 7.2 + 0.7;
-    var tier = 1 + 0.13 * Math.sin(it.t * Math.PI * 6 + 0.6);
-    var rr = (1 - it.t) * 3.15 * tier * 1.06 + 0.12;
+    var yy = it.t * 7.75 + 0.10;
+    var rr = treeProfile(it.t) * 3.15 * treeTier(it.t) * 1.06 + 0.12;
     var tp = [Math.cos(it.a) * rr, yy, Math.sin(it.a) * rr];
     var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sr = 3.4 + Math.random() * 4.2;
     var sc = [Math.sin(ph) * Math.cos(th) * sr, Math.cos(ph) * sr * 0.8 + 4.2, Math.sin(ph) * Math.sin(th) * sr];
@@ -1318,7 +1274,7 @@ function hangPhoto(img){
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true }));
   var idx = photoSprites.length;
   var tt = 0.15 + (idx % 8) * 0.1;
-  var yy = tt*7.2 + 0.7, rr2 = (1-tt)*3.0 + 0.35, aa = idx * 2.4 + 0.8;
+  var yy = tt*7.75 + 0.10, rr2 = treeProfile(tt)*3.0*treeTier(tt) + 0.35, aa = idx * 2.4 + 0.8;
   sp.position.set(Math.cos(aa)*rr2, yy, Math.sin(aa)*rr2);
   sp.scale.set(1.05, 1.05, 1);
   sp.userData.phase = Math.random()*6.28;
@@ -2054,7 +2010,7 @@ $('blessing').addEventListener('click', function(e){ if (e.target === $('blessin
 function setClean(on){ document.body.classList.toggle('clean', on); if (on) hideBlessing(); }
 $('btnClean').addEventListener('click', function(){ setClean(true); });
 $('btnClean2').addEventListener('click', function(){ setClean(true); });
-$('btnCleanFab').addEventListener('click', function(){ setClean(true); });
+$('btnCleanPanel').addEventListener('click', function(){ setClean(true); });
 $('btnExitClean').addEventListener('click', function(){ setClean(false); });
 
 /* 面板右上角收起键：把控制台收成只剩标题一条（像窗口最小化），
@@ -2592,7 +2548,7 @@ $('btnCamSkip').addEventListener('click', function(){
 
 /* ---------------- 手势训练（简化版） ---------------- */
 function refreshTrainList(){
-  if (!trainSamples.length){ $('trainList').textContent = '训练集为空。采集后，识别会优先匹配你训练的姿势。'; return; }
+  if (!trainSamples.length){ $('trainList').textContent = '训练集为空。'; return; }
   var counts = {};
   trainSamples.forEach(function(s){ counts[s.label] = (counts[s.label]||0)+1; });
   var html = '本地训练集（仅本次打开有效）：<br>';
@@ -2672,13 +2628,11 @@ var GIFT_STYLES = [
   { bg:'#efe3c6', rib:'#e8c268', bow:'#e8c268', stripes:true }
 ];
 var BOW_SVG = '<svg class="bow" viewBox="0 0 48 30" aria-hidden="true"><path d="M23 14 C13 2 2 3 3 11 C4 19 14 19 23 15 Z" fill="currentColor"/><path d="M25 14 C35 2 46 3 45 11 C44 19 34 19 25 15 Z" fill="currentColor"/><path d="M20 16 L15 28 L20 25 L24 29 L28 16 Z" fill="currentColor" opacity=".8"/><path d="M8 8 C11 5 16 5 19 8" stroke="rgba(255,255,255,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="20" y="9" width="8" height="10" rx="3.5" fill="currentColor"/></svg>';
-/* 落点 = 积雪表面：雪越厚礼盒停得越高，底面始终贴着雪面，
-   不陷进雪里、也不悬在原始地面上。
-   手机端例外：积雪面是按树根投影算的，竖屏上会停在画面中段，
-   礼盒全堆在中间挡树——所以窄屏时一律落到屏幕最下方贴近底边，
-   再配合 floorFor 的下半屏支撑限制，整摞只待在下方二分之一里 */
+/* 落点 = 屏幕最下方的积雪表面：积雪层现在固定在画面底部一条，
+   雪面就在屏幕最下面，礼盒底面始终贴着雪面落在最下方，
+   不陷进雪里、也不悬空、更不会停在画面中段挡树。
+   雪面暂时不可用时退回贴近底边的位置。 */
 function groundBase(x){
-  if (innerWidth <= 760) return innerHeight - 18;
   if (typeof window.__snowSurfaceY === 'function'){
     var y = window.__snowSurfaceY(x);
     if (isFinite(y)) return y;
@@ -2686,7 +2640,8 @@ function groundBase(x){
   return innerHeight - 58;
 }
 function floorFor(x, w, self){
-  var floor = groundBase(x + w / 2);
+  var base = groundBase(x + w / 2);
+  var floor = base;
   for (var i = 0; i < gifts.length; i++){
     var g = gifts[i];
     if (!g.landed || g === self) continue;
@@ -2697,7 +2652,9 @@ function floorFor(x, w, self){
     if (innerWidth <= 760 && g.y < innerHeight * 0.5) continue;
     if (x < g.x + g.w - 6 && x + w > g.x + 6) floor = Math.min(floor, g.y + 4);
   }
-  return floor;
+  /* 堆高封顶：整摞最多高出雪面约 4 层礼盒，铺满了就横向散开，
+     永远只待在屏幕最下方的雪地区域里 */
+  return Math.max(floor, base - 208);
 }
 /* 某落点的堆高：地面（积雪面）到该处堆顶的距离，0 = 完全空位 */
 function stackHeightAt(x, w, self){
@@ -3050,8 +3007,8 @@ function resize(){
 }
 addEventListener('resize', resize); resize();
 
-var MAX_DEPTH = 56;                      // 积雪上限（px），每帧由 rootCapPx 按树根位置动态收紧
-var snowDepth = 6;                       // 积雪厚度（px），随时间慢慢长
+var MAX_DEPTH = 92;                      // 积雪上限（px），每帧按屏幕收紧在底部一条内
+var snowDepth = 46;                      // 积雪厚度（px）：一进页面地面就先铺好一层明显的雪，之后随时间慢慢变厚
 var flakes = [];
 var NCRY = reduced ? 10 : 26, NDOT = reduced ? 30 : 85;
 function newFlake(top){
@@ -3070,7 +3027,7 @@ function newFlake(top){
 for (var fi = 0; fi < NCRY + NDOT; fi++) flakes.push(newFlake(false));
 
 function depthAt(x){
-  return snowDepth * (0.82 + 0.18 * Math.sin(x * 0.013 + 2.1)) + 5;
+  return snowDepth * (0.82 + 0.18 * Math.sin(x * 0.013 + 2.1)) + 10;
 }
 function surfY(x){ return H - depthAt(x); }
 /* 供礼盒脚本使用：任意 x 处的积雪表面高度，礼盒落在雪面上 */
@@ -3141,8 +3098,10 @@ function spawnBall(){
 function ballY(b){ return surfY(b.x) - b.r * 0.45; }
 
 function drawSnow(t, dt){
-  /* 每帧按树根位置收紧上限：积雪只在画面最下方堆积，最高不超过树根 */
-  MAX_DEPTH = rootCapPx();
+  /* 积雪只在画面最下方堆积成一条雪地：上限取「树根位置」与「底部
+     雪带上限（手机 100px / 桌面 92px）」的更小者，并保底 52px——
+     雪面永远贴在屏幕最下面，礼盒落在它上面也不会被托到画面中段 */
+  MAX_DEPTH = Math.max(52, Math.min(rootCapPx(), innerWidth <= 760 ? 100 : 92));
   if (snowDepth > MAX_DEPTH) snowDepth = MAX_DEPTH;
   ctx.clearRect(0, 0, W, H);
   /* 飘落 */
@@ -3174,6 +3133,14 @@ function drawSnow(t, dt){
   ctx.moveTo(0, H);
   for (var x = 0; x <= W; x += 12) ctx.lineTo(x, surfY(x));
   ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  /* 雪面边缘高光：给雪地勾一条亮边，刚进页面第一眼就能看到这层雪 */
+  ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (var sx2 = 0; sx2 <= W; sx2 += 12){
+    if (sx2 === 0) ctx.moveTo(sx2, surfY(sx2)); else ctx.lineTo(sx2, surfY(sx2));
+  }
+  ctx.stroke();
   /* 雪面闪光 */
   ctx.fillStyle = '#ffffff';
   for (var g2 = 0; g2 < 26; g2++){
@@ -3241,8 +3208,39 @@ function drawSnow(t, dt){
 var hook = window.__snowHook || null;
 var snowman = null, smParts = [], building = false, buildT0 = 0;
 var smSpinVel = 0, smDrag = null, smIdle = 99;
-var smUserScale = 1;   // 滚轮缩放：悬停雪人时滚轮改这个倍率（0.55–1.9）
+var smUserScale = 1;   // 滚轮 / ＋－按钮缩放：改这个倍率（0.55–1.9，再受雪地高度上限约束）
 var bursts = [];
+
+/* ---------------- 雪人高度上限：不超过雪地 ----------------
+   雪人帽顶（本地高 ≈2.85）投影到屏幕后，不得越过「雪地地平线」——
+   即雪人脚下地面远处在画面中的那条线。把雪人当前位置的脚下点、
+   高 1 单位点、地面远处点分别投影，用脚下→高 1 单位的投影斜率
+   算出帽顶可达的最高高度，再换算成缩放倍率上限。放大（滚轮/按钮）
+   和拖近相机时都按这个上限收回，雪人始终留在雪地区域内长高。 */
+var SM_TOP_LOCAL = 2.85;
+function smCappedScale(want){
+  want = Math.max(0.55, Math.min(1.9, want));
+  if (!snowman || !hook || !hook.camera || typeof THREE === 'undefined') return want;
+  try {
+    var pos = snowman.position;
+    var base = new THREE.Vector3(pos.x, 0, pos.z).project(hook.camera);
+    var unit = new THREE.Vector3(pos.x, 1, pos.z).project(hook.camera);
+    var hor  = new THREE.Vector3(pos.x, 0, pos.z - 80).project(hook.camera);
+    if (!isFinite(base.y) || !isFinite(unit.y) || !isFinite(hor.y)) return want;
+    var slope = unit.y - base.y;            // 每升高 1 个世界单位，投影 NDC y 的增量
+    if (slope <= 0.0001) return want;
+    var hMax = (hor.y - base.y) / slope;    // 帽顶可达的最高世界高度
+    var cap = hMax / (SM_TOP_LOCAL * 0.92); // 换算成 smUserScale 上限
+    if (isFinite(cap)) want = Math.min(want, Math.max(0.3, cap));
+  } catch(e){}
+  return want;
+}
+function applySmScale(want){
+  var s = smCappedScale(want);
+  smUserScale = s;
+  if (snowman){ var g = 0.92 * s; snowman.scale.set(g, g, g); }
+  return s;
+}
 
 function glowTex(){
   var c = document.createElement('canvas'); c.width = c.height = 64;
@@ -3367,7 +3365,7 @@ function buildSnowman(){
   smParts.push({ mesh: hat, delay: 1.75, drop: 1.0, baseY: 2.36, fadeGroup: true });
 
   burst(new THREE.Vector3(g.position.x, 1.2, g.position.z));
-  say('雪人堆好啦 ⛄ 拖身体可在雪地上任意拖放 · 拖头旋转 · 鼠标悬停雪人滚轮放大缩小 · 点雪球它还会转圈圈');
+  say('雪人堆好啦 ⛄ 拖身体可在雪地上任意拖放 · 拖头旋转 · 滚轮或＋/－按钮调大小 · 点雪球它还会转圈圈');
   setTimeout(function(){ building = false; }, 2400);
 }
 function celebrate(){
@@ -3673,6 +3671,12 @@ function stepSnowman(now){
       burst(wp);
     }
   }
+  /* 高度上限：拖近相机或相机漂移时，帽顶一旦要越过雪地地平线就自动收回缩放 */
+  var capNow = smCappedScale(smUserScale);
+  if (capNow < smUserScale - 0.001){
+    smUserScale = capNow;
+    var cgs = 0.92 * capNow; snowman.scale.set(cgs, cgs, cgs);
+  }
   /* 待机：轻轻呼吸摇摆 + 闲置时缓慢自转（拖动后暂停） */
   smIdle += 1 / 60;
   snowman.rotation.y += smSpinVel + (smIdle > 3.5 && !reduced ? 0.0022 : 0);
@@ -3798,11 +3802,10 @@ if (hook && hook.renderer){
     e.preventDefault();
     e.stopPropagation();
     var f = e.deltaY < 0 ? 1.09 : 0.92;
-    smUserScale = Math.max(0.55, Math.min(1.9, smUserScale * f));
-    var s = 0.92 * smUserScale;
-    snowman.scale.set(s, s, s);
+    var want = smUserScale * f;
+    var got = applySmScale(want);
     smIdle = 0;
-    say('雪人大小：' + Math.round(smUserScale * 100) + '% ⛄ 拖身体任意拖放 · 拖头旋转');
+    say('雪人大小：' + Math.round(got * 100) + '%' + (got < want - 0.01 ? '（已到雪地高度上限）' : '') + ' ⛄ 拖身体任意拖放 · 拖头旋转');
   }, { capture: true, passive: false });
 }
 
@@ -3816,9 +3819,30 @@ if (btn) btn.addEventListener('click', function(){
     say('雪球凝结好了，点树下的雪球开始堆雪人 ⛄');
   } else {
     celebrate();
-    say('雪人转了个圈 ⛄ 拖身体可在雪地上任意拖放 · 拖头旋转 · 悬停滚轮放大缩小');
+    say('雪人转了个圈 ⛄ 拖身体可在雪地上任意拖放 · 拖头旋转 · 滚轮或＋/－按钮调大小');
   }
 });
+/* 雪人缩放按钮：手机上没有悬停滚轮，用 ＋/－ 一步步调大小（步长 15%），
+   同样受雪地高度上限约束；还没堆雪人时先把雪人堆出来再调 */
+function smZoomBy(f){
+  if (!snowman){
+    if (balls.length) consumeBall(balls[0]);
+    else {
+      snowDepth = Math.max(snowDepth, 14);
+      spawnBall();
+      say('雪球凝结好了，点树下的雪球堆出雪人，再用 ＋/－ 调大小 ⛄');
+      return;
+    }
+  }
+  if (!snowman) return;
+  var want = smUserScale * f;
+  var got = applySmScale(want);
+  smIdle = 0;
+  say('雪人大小：' + Math.round(got * 100) + '%' + (f > 1 && got < want - 0.01 ? '（已到雪地高度上限）' : '') + ' ⛄');
+}
+var btnZoomIn = $('btnSmZoomIn'), btnZoomOut = $('btnSmZoomOut');
+if (btnZoomIn) btnZoomIn.addEventListener('click', function(){ smZoomBy(1.15); });
+if (btnZoomOut) btnZoomOut.addEventListener('click', function(){ smZoomBy(1 / 1.15); });
 var btnMagic = $('btnSnowMagic');
 if (btnMagic) btnMagic.addEventListener('click', showSnowMagic);
 })();
@@ -3868,8 +3892,7 @@ var SPOTS = [
 ];
 function spotLocal(i){
   var s = SPOTS[i % SPOTS.length];
-  var tier = 1 + 0.13 * Math.sin(s.t * Math.PI * 6 + 0.6);
-  var r = (1 - s.t) * 3.15 * tier * 1.06 + 0.14;
+  var r = treeProfile(s.t) * 3.15 * treeTier(s.t) * 1.06 + 0.14;
   return { x: Math.cos(s.a) * r, y: s.t * 7.2 + 0.7, z: Math.sin(s.a) * r };
 }
 var _pv = null, _pv2 = null;
@@ -4193,7 +4216,7 @@ if (btnReset) btnReset.addEventListener('click', function(){
   on('btnCloseBless', 'click', function(){ var b = $('blessing'); if (b) b.classList.remove('show'); });
   on('btnClean', 'click', function(){ document.body.classList.add('clean'); });
   on('btnClean2', 'click', function(){ document.body.classList.add('clean'); var b = $('blessing'); if (b) b.classList.remove('show'); });
-  on('btnCleanFab', 'click', function(){ document.body.classList.add('clean'); });
+  on('btnCleanPanel', 'click', function(){ document.body.classList.add('clean'); });
   on('btnExitClean', 'click', function(){ document.body.classList.remove('clean'); });
   on('btnCamSkip', 'click', function(){ var t = $('camToast'); if (t) t.classList.remove('show'); });
   function sync(){
