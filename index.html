@@ -83,10 +83,20 @@
   .status .ok{color:#8df0b6}.status .warn{color:#ffc9a3}
 
   /* ---------- 底部手势指南 ---------- */
-  .guide{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:96vw;transition:opacity .5s}
+  .guide{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:6;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:96vw;overflow:hidden;transition:opacity .5s,max-height .45s ease}
   .chip{padding:4px 8px;border-radius:999px;background:rgba(6,22,17,.66);border:1px solid rgba(255,255,255,.12);font-size:9px;line-height:1.35;color:var(--muted);backdrop-filter:blur(8px);white-space:nowrap}
   .chip b{color:#ffe9b0;font-weight:700}
   .chip.active{border-color:var(--gold);color:#fff;background:rgba(80,58,10,.55)}
+  /* 提示条贴雪地：高度由文末脚本按真实雪面逐帧封顶，不许高出雪带；
+     紧凑档再压一档行高，收起档整条隐藏 */
+  .guide.compact{gap:4px}
+  .guide.compact .chip{font-size:8px;padding:2px 6px;line-height:1.3}
+  .guide.collapsed{display:none}
+  /* 提示条缩放键：左下角小胶囊，点一下依次 紧凑 → 收起 → 恢复 */
+  #guideToggle{position:fixed;left:12px;bottom:8px;z-index:7;min-height:28px;padding:4px 11px;font-size:11px;font-weight:700;border-radius:999px;background:rgba(6,22,17,.82);border:1px solid var(--panel-line);color:#ffe9b0;backdrop-filter:blur(8px);box-shadow:0 6px 16px rgba(0,0,0,.35);transition:opacity .5s}
+  #guideToggle:hover{background:rgba(80,58,10,.6)}
+  body.clean #guideToggle{opacity:0;pointer-events:none}
+  body.gated #guideToggle{display:none}
 
   /* ---------- 祝福文案卡（OK 手势弹出） ---------- */
   .blessing{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,7,.45)}
@@ -356,6 +366,7 @@
     .title p{letter-spacing:.16em;font-size:11px}
     .cam-tag{display:none}
     .guide{display:none}
+    #guideToggle{display:none}
     .panel-clean-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     .exit-clean{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     #camToast{top:64px}
@@ -625,8 +636,10 @@
   <div class="chip" data-g="halfheart"><b>💗 半比心</b> 爱心气球升起 · 点气球有惊喜</div>
   <div class="chip" data-g="six"><b>🤙 六六六</b> 输入英文名 · 卷曲字体 + 星星小 6</div>
   <div class="chip"><b>🎅 点圣诞老人</b> 抛礼盒 · <b>🎁 点礼盒</b> 开祝福</div>
-  <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人身体</b> 任意放置 · <b>拖头</b> 旋转 · <b>滚轮 / ＋－按钮</b> 缩放雪人（高度不超过雪地） · <b>快速连点雪人 4 下</b> 全屏雪 + 魔法棒写 Merry Christmas To You</div>
+  <div class="chip"><b>⛄ 点雪球</b> 堆雪人 · <b>拖雪人</b> 移动 · <b>拖头</b> 旋转</div>
+  <div class="chip"><b>🔍 滚轮 / ＋－按钮</b> 缩放雪人 · <b>连点雪人 4 下</b> 魔法棒写 Merry Christmas To You</div>
 </div>
+<button id="guideToggle" type="button" title="缩小 / 收起底部提示条" aria-label="缩小或收起底部提示条">− 缩小提示条</button>
 
 <!-- 圣诞老人飞行组：麋鹿 + 雪橇 + 老人，礼盒也落在这一层 -->
 <div id="santaLayer" aria-hidden="false">
@@ -1974,6 +1987,11 @@ window.__snowHook = { scene: scene, camera: camera, renderer: renderer };
 /* 供「小助手爬梯子挂礼物」脚本使用：礼物挂在树的本地坐标系里，
    每帧用 group 的世界矩阵投影回屏幕，跟随缩放/旋转一起动 */
 window.__treeHook = { group: treeGroup, camera: camera, getBloom: function(){ return bloom; } };
+/* 树形轮廓函数也要导出：本脚本是闭包，函数名不在全局作用域里，
+   小助手脚本裸调 treeProfile 会直接 ReferenceError（挂礼流程的
+   历史故障根源），以后跨脚本要用的一律走 window 导出。 */
+window.__treeProfile = treeProfile;
+window.__treeTier = treeTier;
 
 addEventListener('resize', function(){
   camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
@@ -2214,12 +2232,45 @@ function jointAngle(lm, a, b, c){
   cs = Math.max(-1, Math.min(1, cs));
   return Math.acos(cs) * 180 / Math.PI;
 }
-/* 返回 'heart' | 'half' | 'six' | null（一帧至多一个） */
+/* 本帧的拇指/食指特征（供状态提示区分「识别中 / 落在死区」用） */
+var trioFeatNow = null;
+/* 两条向量夹角（度） */
+function vecAngle(ax, ay, bx, by){
+  var n1 = Math.sqrt(ax*ax + ay*ay), n2 = Math.sqrt(bx*bx + by*by);
+  if (n1 < 1e-6 || n2 < 1e-6) return 0;
+  var cs = (ax*bx + ay*by) / (n1 * n2);
+  cs = Math.max(-1, Math.min(1, cs));
+  return Math.acos(cs) * 180 / Math.PI;
+}
+/* 返回 'heart' | 'half' | 'six' | null（一帧至多一个）
+   ------------------------------------------------------------
+   v3 强化（v2 实测仍混）：v2 只量一把尺子——指尖距 ÷ 掌长。
+   掌长会随手张合整体缩放而漂移，捏到一半的姿势逐帧在 0.28 /
+   0.42 两条线之间跳，两类就互相串。v3 改成三把互相独立的尺子
+   必须同时同意才下结论，任何一把落在中间带就判「无」：
+   · tip     指尖距 ÷ 掌长（老尺子，保留）；
+   · gapSelf 指尖距 ÷（拇指长＋食指长）——只量这两根手指本身，
+             不受掌张合影响：相触≈0–0.20、张弧≈0.32 以上；
+   · openAng 以虎口（拇指根与食指根中点）为顶点、两指尖的张角：
+             比心两指尖收拢到同一点，张角≈0–32°；半比心两指尖
+             撑开成弧，张角≈38° 以上——这是「闭合心形 vs 张开
+             弧形」最本质的方向特征，和距离无关；
+   · aT      拇指关节角：半比心拇指较直地托住弧底（≥135°），
+             捏合比心时拇指是弯过去压住食指的，不作硬门槛、
+             只给半比心当佐证。
+   死区随之加宽：tip 0.26–0.46（旧 0.28–0.42）、gapSelf
+   0.20–0.32、openAng 32°–38°，三段死区叠加，过渡姿势稳稳
+   落在「无」里，再配下面的延长确认帧，不再逐帧跳类。 */
 function classifyTrio(lm, f){
   function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
   var palm = dist(lm[0], lm[9]);
-  if (!(palm > 1e-6)) return null;
+  if (!(palm > 1e-6)){ trioFeatNow = null; return null; }
   var tip = dist(lm[4], lm[8]) / palm;
+  var pairLen = dist(lm[2], lm[4]) + dist(lm[5], lm[8]);
+  var gapSelf = pairLen > 1e-6 ? dist(lm[4], lm[8]) / pairLen : 1;
+  var wx = (lm[2].x + lm[5].x) / 2, wy = (lm[2].y + lm[5].y) / 2;
+  var openAng = vecAngle(lm[4].x - wx, lm[4].y - wy, lm[8].x - wx, lm[8].y - wy);
+  var aT = jointAngle(lm, 2, 3, 4);      // 拇指弯曲角
   var aI = jointAngle(lm, 5, 6, 8);      // 食指弯曲角
   var aM = jointAngle(lm, 9, 10, 12);    // 中指
   var aR = jointAngle(lm, 13, 14, 16);   // 无名指
@@ -2227,35 +2278,66 @@ function classifyTrio(lm, f){
   var midCurled = aM < 135, ringCurled = aR < 135, pinkyCurled = aP < 135;
   var pinkyExt = aP > 150;
   var threeDown = midCurled && ringCurled && pinkyCurled;
+  trioFeatNow = { tip: tip, gap: gapSelf, open: openAng };
   /* 🤙 六六六先判：小指伸直是它独有的硬标志，再加拇指伸出、
      食/中/无名蜷起、且拇指尖离蜷起的食指尖够远（>0.45）——
      最后一条把它和两个比心彻底分开（比心时两指尖必然靠近）。 */
   if (pinkyExt && f.thumb && aI < 135 && midCurled && ringCurled && tip > 0.45) return 'six';
-  /* ❤️ 比心：两指尖捏合贴紧（<0.28），食指弯过拇指，其余三指
-     蜷起且小指没有伸直（小指伸直只属于六六六）。 */
-  if (tip < 0.28 && threeDown && aI < 158) return 'heart';
-  /* 💗 半比心：两指尖明显分开（>0.42）张成弧，食指半弯
-     （100°–160°：没伸直、也没蜷到底），拇指伸出，其余三指蜷起。 */
-  if (tip > 0.42 && tip < 1.05 && threeDown && f.thumb && aI >= 100 && aI < 160) return 'half';
+  /* ❤️ 比心（闭合心形）：三把尺子同时说「相触」——指尖距够小、
+     自归一化间距够小、虎口张角够小（两指尖收拢到同一点），
+     食指弯过拇指，其余三指蜷起。 */
+  if (tip <= 0.26 && gapSelf <= 0.20 && openAng <= 32 && threeDown && aI < 160) return 'heart';
+  /* 💗 半比心（张开弧形）：三把尺子同时说「张开」——指尖距够大、
+     自归一化间距够大、虎口张角够大（两指尖撑开成弧），再加拇指
+     较直托住弧底、食指半弯成弧顶（95°–165°），其余三指蜷起。 */
+  if (tip >= 0.46 && tip < 1.05 && gapSelf >= 0.32 && openAng >= 38 && threeDown && f.thumb && aT >= 135 && aI >= 95 && aI < 165) return 'half';
   return null;
 }
-/* 连续帧稳定器：同一结论连续 3 帧才生效，换结论也要连续 3 帧，
-   结论消失要连续 6 帧才撤销——关键点抖动和换手势的过渡帧
-   不会再让三个特效互相误触发。 */
+/* 连续帧稳定器（v3 延长确认）：比心 / 半比心要连续 5 帧同一
+   结论才生效（旧版 3 帧，捏到一半的过渡帧很容易凑满 3 帧串类），
+   六六六 4 帧；换结论同样要凑满帧数，结论消失要连续 8 帧才撤销。
+   配合分类器的三段死区，抖动帧不会再让两个比心互相误触发。 */
 var trioCur = null, trioCand = null, trioCandN = 0, trioNullN = 0;
+function trioNeed(raw){ return raw === 'six' ? 4 : 5; }
 function smoothTrio(raw){
   if (raw){
     trioNullN = 0;
     if (raw === trioCur){ trioCand = null; trioCandN = 0; return trioCur; }
     if (raw === trioCand) trioCandN++; else { trioCand = raw; trioCandN = 1; }
-    if (trioCandN >= 3){ trioCur = raw; trioCand = null; trioCandN = 0; }
+    if (trioCandN >= trioNeed(raw)){ trioCur = raw; trioCand = null; trioCandN = 0; }
   } else {
     trioCand = null; trioCandN = 0;
-    if (trioCur){ trioNullN++; if (trioNullN >= 6){ trioCur = null; trioNullN = 0; } }
+    if (trioCur){ trioNullN++; if (trioNullN >= 8){ trioCur = null; trioNullN = 0; } }
   }
   return trioCur;
 }
-function resetTrio(){ trioCur = null; trioCand = null; trioCandN = 0; trioNullN = 0; }
+function resetTrio(){ trioCur = null; trioCand = null; trioCandN = 0; trioNullN = 0; trioFeatNow = null; resetFx(); }
+/* 训练补位稳定器：训练标签以前一帧命中就直接触发特效——这三个
+   姿势在特征向量里本来就近，单帧最近邻选错一次就串类。现在和
+   几何判定一样要连续 4 帧同一结论才算数，几何判出结果时清零。 */
+var fxCur = null, fxCand = null, fxCandN = 0;
+function smoothFx(raw){
+  if (raw){
+    if (raw === fxCur){ fxCand = null; fxCandN = 0; return fxCur; }
+    if (raw === fxCand) fxCandN++; else { fxCand = raw; fxCandN = 1; }
+    if (fxCandN >= 4){ fxCur = raw; fxCand = null; fxCandN = 0; }
+  } else { fxCand = null; fxCandN = 0; fxCur = null; }
+  return fxCur;
+}
+function resetFx(){ fxCur = null; fxCand = null; fxCandN = 0; }
+/* 状态提示区分：手势还没被确认时，明确告诉用户现在卡在哪一步——
+   候选已出现＝「识别中，保持别动」；落在死区＝直接教他怎么把
+   两个手势做得更开/更紧，不再只给一句笼统的「识别中」。 */
+function trioHint(){
+  if (trioCand === 'heart') return ['❤️ 比心识别中…', '指尖已经贴紧了，保持别动，粒子马上汇聚成爱心'];
+  if (trioCand === 'half') return ['💗 半比心识别中…', '两指张开成弧，保持别动，爱心气球马上来'];
+  if (trioCand === 'six') return ['🤙 六六六识别中…', '保持别动，输入框马上来'];
+  var ft = trioFeatNow;
+  if (ft && ft.tip > 0.20 && ft.tip < 0.55){
+    return ['🤔 比心还是半比心？', '比心＝拇指食指指尖捏紧贴合；半比心＝两指明显张开成弧、中间留空隙，二选一做清楚一点'];
+  }
+  return null;
+}
 /* 训练匹配（严格版）：专供三手势特效用。旧版 classifyTrained 只看
    最近样本、阈值 0.9 太松——这三个姿势在 63 维向量里本来就很像
    （差别只在拇指/食指/小指几个点），最近邻经常选错，还和几何判定
@@ -2348,7 +2430,10 @@ function onResults(results){
     var trainedFx = null;
     if (!geoTrio){
       var trainedStrict = classifyTrainedStrict(vec);
-      trainedFx = trainedStrict ? trainedFxKind(trainedStrict.label) : null;
+      /* 训练补位也要连满 4 帧同一结论才生效，单帧最近邻不再直接触发 */
+      trainedFx = smoothFx(trainedStrict ? trainedFxKind(trainedStrict.label) : null);
+    } else {
+      smoothFx(null);
     }
     var effHeart = geoTrio === 'heart' || trainedFx === 'heart';
     var effHalf = geoTrio === 'half' || trainedFx === 'half';
@@ -2410,8 +2495,13 @@ function onResults(results){
       lastGesture = 'open';
       okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     } else {
-      setGesture('✋ 手势识别中', '握拳聚拢 · 张掌散开 · 旋掌旋转 · OK 弹文案 · 比耶换灯光', 'move');
-      lastGesture = 'mid'; okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
+      /* 没确认成任何手势时：若三合一分类器已有候选或姿势落在
+         比心/半比心的死区里，给出明确区分提示，而不是笼统的
+         「识别中」——用户能当场知道该捏紧还是该张开 */
+      var th = trioHint();
+      if (th){ setGesture(th[0], th[1], ''); lastGesture = 'trio-hint'; }
+      else { setGesture('✋ 手势识别中', '握拳聚拢 · 张掌散开 · 旋掌旋转 · OK 弹文案 · 比耶换灯光', 'move'); lastGesture = 'mid'; }
+      okSince = 0; okFired = false; peaceSince = 0; peaceFired = false;
     }
   } else {
     handActive = false; currentVec = null;
@@ -3890,9 +3980,25 @@ var SPOTS = [
   { t:.48, a:2.95 }, { t:.70, a:0.75 }, { t:.26, a:1.55 }, { t:.62, a:2.65 },
   { t:.44, a:1.35 }, { t:.80, a:1.90 }, { t:.34, a:2.40 }, { t:.56, a:1.05 }
 ];
+/* ⚠ 树形轮廓函数在主脚本的闭包里，名字不在全局作用域：旧版在这里
+   裸调 treeProfile/treeTier，每次执行都 ReferenceError——runMission
+   第一步 pickSpot 当场抛错、busy 又已先置 true 被永久锁死，于是
+   「拆出实物礼物小助手纹丝不动、之后拆什么都不挂」。现在优先用主
+   脚本导出的 window.__treeProfile/__treeTier，缺失时（3D 没加载）
+   用同公式的本地副本兜底，挂礼流程不再依赖裸全局名。 */
+function profileAt(t){
+  if (typeof window.__treeProfile === 'function') return window.__treeProfile(t);
+  var cone = Math.pow(1 - t, 0.92);
+  var u = Math.max(0, (0.10 - t) / 0.10);
+  return cone * (1 + 0.08 * u * u * (3 - 2 * u));
+}
+function tierAt(t){
+  if (typeof window.__treeTier === 'function') return window.__treeTier(t);
+  return 1 + 0.04 * Math.sin(t * Math.PI * 6 + 0.6);
+}
 function spotLocal(i){
   var s = SPOTS[i % SPOTS.length];
-  var r = treeProfile(s.t) * 3.15 * treeTier(s.t) * 1.06 + 0.14;
+  var r = profileAt(s.t) * 3.15 * tierAt(s.t) * 1.06 + 0.14;
   return { x: Math.cos(s.a) * r, y: s.t * 7.2 + 0.7, z: Math.sin(s.a) * r };
 }
 var _pv = null, _pv2 = null;
@@ -4164,13 +4270,26 @@ function runMission(d){
 }
 document.addEventListener('gift-present', function(ev){
   var d = ev.detail; if (!d) return;
-  if (busy){
-    hangOrnament(d.type || 'bauble-red');
-    talk('挂上树啦 ✨');
-    say('小助手把「' + d.name + '」挂上了圣诞树 🎄 ' + d.desc);
-    return;
+  try {
+    if (busy){
+      hangOrnament(d.type || 'bauble-red');
+      talk('挂上树啦 ✨');
+      say('小助手把「' + d.name + '」挂上了圣诞树 🎄 ' + d.desc);
+      return;
+    }
+    runMission(d);
+  } catch(e){
+    /* 任务启动阶段万一再抛错：解锁 busy 并直接把礼物挂上树，
+       保证「拆出礼物必挂上」不被任何单点故障吞掉 */
+    busy = false;
+    helper.classList.remove('carrying'); helper.classList.remove('climbing');
+    hideLadder();
+    try {
+      hangOrnament(d.type || 'bauble-red');
+      talk('挂上树啦 ✨');
+      say('小助手把「' + d.name + '」挂上了圣诞树 🎄 ' + d.desc);
+    } catch(e2){}
   }
-  runMission(d);
 });
 
 /* ---------- 头像上传：生成专属小人 ---------- */
@@ -4314,6 +4433,51 @@ if (btnReset) btnReset.addEventListener('click', function(){
     on('btnBgRemove', 'click', fbClear);
     on('bgDimRange', 'input', fbShade);
   }
+})();
+</script>
+<script>
+/* ============================================================
+   底部提示条：高度不超过雪地 + 缩放键
+   雪面高度由积雪脚本逐帧维护（window.__snowSurfaceY）；这里每
+   500ms 读一次提示条横跨范围内的最高雪面，把提示条 max-height
+   封在雪带以内（条底距屏底 6px，再留 3px 余量），雪越积越厚、
+   可用高度随之放宽。内容仍超高时自动切紧凑档再压一档。
+   左下角缩放键三档循环：正常 → 紧凑 → 收起 → 正常。
+============================================================ */
+(function(){
+  "use strict";
+  var guide = document.getElementById('guide');
+  var btn = document.getElementById('guideToggle');
+  if (!guide || !btn) return;
+  var mode = 0;   // 0 正常 / 1 紧凑 / 2 收起（手动档优先于自动紧凑）
+  var LABELS = ['− 缩小提示条', '✕ 收起提示条', '💡 手势提示'];
+  function capGuide(){
+    if (mode === 2) return;
+    var avail = 56;   // 雪面接口不可用时的兜底雪带高度
+    if (typeof window.__snowSurfaceY === 'function'){
+      var top = 0;
+      [0.25, 0.5, 0.75].forEach(function(f){
+        var y = window.__snowSurfaceY(innerWidth * f);
+        if (isFinite(y)) top = Math.max(top, innerHeight - y);
+      });
+      if (top > 0) avail = top;
+    }
+    guide.style.maxHeight = Math.max(24, avail - 9) + 'px';
+    if (mode === 0){
+      guide.classList.remove('compact');
+      if (guide.scrollHeight > guide.clientHeight + 2) guide.classList.add('compact');
+    }
+  }
+  function apply(){
+    guide.classList.toggle('collapsed', mode === 2);
+    guide.classList.toggle('compact', mode === 1);
+    btn.textContent = LABELS[mode];
+    capGuide();
+  }
+  btn.addEventListener('click', function(){ mode = (mode + 1) % 3; apply(); });
+  addEventListener('resize', capGuide);
+  setInterval(capGuide, 500);
+  apply();
 })();
 </script>
 </body>
