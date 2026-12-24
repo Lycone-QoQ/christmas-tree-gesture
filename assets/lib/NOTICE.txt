@@ -1,0 +1,4 @@
+MediaPipe Hands and Drawing Utils (Google LLC), version 0.4.1675469240 / 0.3.1675466124.
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Three.js r128, MIT License, Copyright 2010-2021 Three.js Authors (see header in three.min.js).
+Files are vendored locally so the page works without third-party CDNs.
