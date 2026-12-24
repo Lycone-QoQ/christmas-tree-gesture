@@ -427,8 +427,8 @@
     .panel-clean-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     .exit-clean{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     #camToast{top:64px}
-    /* 手机启动卡抬到雪面之上并压矮：下方露出约 16dvh 雪带 */
-    .gate{padding:32px 10px calc(16dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    /* 手机启动卡贴在雪面之上并压矮：下方露出约 13.5dvh 雪带，卡片不往上盖树 */
+    .gate{padding:32px 10px calc(13.5dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .gate-card{padding:9px 14px 10px}
     .gate-card p{font-size:11.5px;line-height:1.55;margin:5px 0 8px}
     .gate-card .lib-check{margin-top:6px;font-size:11px;line-height:1.5}
@@ -4830,16 +4830,18 @@ function resize(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   /* 窗口高度变化时雪厚按比例跟随，雪地占画面比例不被挤没 */
   if (prevH > 0 && typeof snowDepth === 'number'){
-    snowDepth = Math.max(64, snowDepth * H / prevH);
+    snowDepth = Math.max(40, snowDepth * H / prevH);
   }
 }
 addEventListener('resize', resize); resize();
 
-/* 雪地要看得见：初始雪厚约占画面高 17.5%，雪面与树根衔接，
-   底部一整片雪地承接礼盒/雪人；之后慢慢积到约 21.5% 封顶，
-   且不超过树根投影（rootCapPx），不埋树干、不挤出画面。 */
-var MAX_DEPTH = Math.round(Math.max(120, Math.min(240, innerHeight * 0.215)));
-var snowDepth = Math.round(Math.max(100, Math.min(200, innerHeight * 0.175)));
+/* 雪地要看得见、但不许盖住圣诞树：初始雪厚约占画面高 13%，
+   底部一整片雪地承接礼盒/雪人；之后慢慢积到约 15.5% 封顶，
+   且雪面始终压在树裙前沿投影（rootCapPx）下方并留足间隔，
+   整棵树（含最下层枝叶和树下礼盒）都露在雪面之上。
+   像素下限取得低：矮窗口下也不靠固定像素把雪面顶进树冠。 */
+var MAX_DEPTH = Math.round(Math.max(76, Math.min(168, innerHeight * 0.155)));
+var snowDepth = Math.round(Math.max(64, Math.min(140, innerHeight * 0.13)));
 var flakes = [];
 var NCRY = reduced ? 10 : 26, NDOT = reduced ? 30 : 85;
 function newFlake(top){
@@ -4857,35 +4859,39 @@ function newFlake(top){
 }
 for (var fi = 0; fi < NCRY + NDOT; fi++) flakes.push(newFlake(false));
 
-/* 雪面起伏：两道不同波长的缓坡叠出雪丘感，树下中央再隆起一座
-   小雪丘（高斯峰），雪面整体堆得更高；峰值封在 snowDepth + 10，
-   不越过积雪上限，礼盒/雪球都按这条真实雪面落位，不悬空不被埋 */
+/* 雪面起伏：两道不同波长的缓坡叠出雪丘感。树下中央不再隆起
+   雪丘、也不再额外加高——正对圣诞树的那段雪面和两侧一样低，
+   雪面峰值封在 snowDepth 以内，礼盒/雪球都按这条真实雪面
+   落位，不悬空不被埋，雪也不会爬上树裙。 */
 function depthAt(x){
-  var drift = 0.88 + 0.07 * Math.sin(x * 0.011 + 2.1) + 0.04 * Math.sin(x * 0.027 + 0.7);
-  var cx = (x - W / 2) / Math.max(180, W * 0.34);
-  var mound = 0.12 * Math.exp(-cx * cx);
-  return snowDepth * Math.min(1, drift + mound) + 10;
+  var drift = 0.93 + 0.04 * Math.sin(x * 0.011 + 2.1) + 0.025 * Math.sin(x * 0.027 + 0.7);
+  return snowDepth * Math.min(1, drift);
 }
 function surfY(x){ return H - depthAt(x); }
 /* 供礼盒脚本使用：任意 x 处的积雪表面高度，礼盒落在雪面上 */
 window.__snowSurfaceY = function(x){ return surfY(x); };
 
-/* 积雪上限 = 圣诞树根部在画面中的位置：把树根（世界坐标原点 y=0）
-   投影到屏幕，得到它距画面底边的像素高度；积雪再厚也不能越过
-   这条线，并留 14px 余量，让树干根部始终露在雪面之上。
+/* 积雪上限 = 圣诞树裙摆前沿在画面中的位置：树最靠镜头、最低的
+   一圈枝叶在世界坐标约 (0, 0, 2.6)，比树根（原点）投影低得多，
+   雪面先碰到的就是它——旧版按树根封顶，雪面能爬到裙摆下沿
+   还不自知。把裙摆前沿（随树缩放一起放大）投影到屏幕，雪面
+   再厚也不能越过这条线，并留约 5% 画面高的间隔，整棵树始终
+   完整露在雪面之上；滚轮把树放大时雪面自动跟着退低。
    窗口尺寸变化、相机漂移时每帧重算，换到手机上也成立；
-   3D 场景不可用时退回画面高度的 20% 作上限 */
+   3D 场景不可用时退回画面高度的 14% 作上限 */
 function rootCapPx(){
   if (typeof hook !== 'undefined' && hook && hook.camera && typeof THREE !== 'undefined'){
     try {
-      var v = new THREE.Vector3(0, 0, 0).project(hook.camera);
+      var ts = 1;
+      if (window.__treeHook && window.__treeHook.group) ts = window.__treeHook.group.scale.x || 1;
+      var v = new THREE.Vector3(0, 0, 2.6 * ts).project(hook.camera);
       if (isFinite(v.y)){
         var fromBottom = (v.y + 1) / 2 * H;
-        if (fromBottom > 30) return Math.max(24, fromBottom - 14);
+        if (fromBottom > 30) return Math.max(24, fromBottom - Math.max(36, H * 0.05));
       }
     } catch(e){}
   }
-  return Math.max(24, H * 0.20);
+  return Math.max(24, H * 0.14);
 }
 
 function drawCrystal(f, t){
@@ -4935,10 +4941,11 @@ function spawnBall(){
 function ballY(b){ return surfY(b.x) - b.r * 0.45; }
 
 function drawSnow(t, dt){
-  /* 雪地上限取「树根位置」与「画面高约 21.5%」的更小者，并保底
-     90px：底部雪地始终有足够可见高度、雪面与树根衔接，礼盒
-     落在雪面上堆在树下；雪再厚也封顶在树根以下不埋树干。 */
-  MAX_DEPTH = Math.max(90, Math.min(rootCapPx(), Math.max(150, H * 0.215)));
+  /* 雪地上限取「树裙前沿下方」与「画面高约 15.5%」的更小者：
+     底部雪地始终看得见、礼盒落在雪面上堆在树下，雪再厚也
+     封顶在树裙以下，绝不盖住圣诞树。保底只留 48px，矮窗口
+     下不靠固定像素把雪面顶高。 */
+  MAX_DEPTH = Math.max(48, Math.min(rootCapPx(), Math.max(76, H * 0.155)));
   if (snowDepth > MAX_DEPTH) snowDepth = MAX_DEPTH;
   ctx.clearRect(0, 0, W, H);
   /* 飘落 */
