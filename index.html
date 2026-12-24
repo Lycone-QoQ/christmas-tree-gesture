@@ -6,18 +6,17 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <!-- 默认 5 张奶龙照片预加载：一打开页面就挂在树上，不等任何操作 -->
-<link rel="preload" as="image" href="assets/asset-959ebb53f849.jpg" />
-<link rel="preload" as="image" href="assets/asset-9f94199ee7f4.jpg" />
-<link rel="preload" as="image" href="assets/asset-c9aac69014ed.jpg" />
-<link rel="preload" as="image" href="assets/asset-c6f27da8dbd4.jpg" />
-<link rel="preload" as="image" href="assets/asset-ffff619bd8d2.jpg" />
+<link rel="preload" as="image" href="assets/default-photo-1.jpg" />
+<link rel="preload" as="image" href="assets/default-photo-2.jpg" />
+<link rel="preload" as="image" href="assets/default-photo-3.jpg" />
+<link rel="preload" as="image" href="assets/default-photo-4.jpg" />
+<link rel="preload" as="image" href="assets/default-photo-5.jpg" />
 <title>手势交互圣诞树 · sata6</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Pacifico&family=Berkshire+Swash&family=Great+Vibes&family=Lobster+Two:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js" crossorigin="anonymous"></script>
+<!-- 全部本地化：Three.js / MediaPipe 手势库都在 assets/lib 里，
+     字体用系统字体栈，运行时不拉任何境外 CDN，微信/国内网络也能开 -->
+<script src="assets/lib/three.min.js"></script>
+<script src="assets/lib/mediapipe/hands/hands.js"></script>
+<script src="assets/lib/mediapipe/drawing_utils.js"></script>
 <style>
   :root{
     --gold:#f3cf7a; --gold-dim:rgba(243,207,122,.55);
@@ -26,7 +25,7 @@
     --red:#e4574d; --green:#39d98a;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#071633;font-family:"Noto Sans SC",system-ui,sans-serif;color:var(--ink)}
+  html,body{margin:0;height:100%;overflow:hidden;background:#071633;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink)}
   #scene{position:fixed;inset:0;z-index:2}
   #scene canvas{display:block}
   /* ---------- 自定义页面背景（上传图片） ---------- */
@@ -47,15 +46,15 @@
   .bg-preset span{display:block;padding:5px 2px 6px;font-size:11.5px;text-align:center;color:var(--ink)}
   .bg-preset.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 16px rgba(0,0,0,.35)}
   .bg-preset.active span{color:#ffe9b0;font-weight:700}
-  .ver-badge{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 10px;border-radius:999px;border:1px solid var(--gold-dim);background:rgba(243,207,122,.14);color:#ffe9b0;font-family:"Noto Sans SC",sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;line-height:1.5}
+  .ver-badge{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 10px;border-radius:999px;border:1px solid var(--gold-dim);background:rgba(243,207,122,.14);color:#ffe9b0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;line-height:1.5}
   .ver-badge.small{margin-left:8px;padding:2px 8px;font-size:11px}
   .gate-ver{margin:2px 0 10px}
 
   /* ---------- 顶部标题 ---------- */
   .topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 0;pointer-events:none;transition:opacity .5s}
-  .title h1{margin:0;font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(20px,3.4vw,32px);letter-spacing:.14em;color:#ffe9b0;text-shadow:0 0 22px rgba(255,205,100,.45)}
+  .title h1{margin:0;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-weight:900;font-size:clamp(20px,3.4vw,32px);letter-spacing:.14em;color:#ffe9b0;text-shadow:0 0 22px rgba(255,205,100,.45)}
   .title p{margin:4px 0 0;font-size:12px;letter-spacing:.34em;color:var(--muted)}
-  .to-line{margin-top:8px;font-family:"Noto Serif SC",serif;font-size:clamp(14px,2vw,18px);color:#fff3d6}
+  .to-line{margin-top:8px;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:clamp(14px,2vw,18px);color:#fff3d6}
   .to-line span{color:var(--gold)}
 
   /* ---------- 摄像头预览 ---------- */
@@ -116,8 +115,8 @@
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   .blessing-card{max-width:520px;width:100%;text-align:center;background:linear-gradient(180deg,rgba(16,44,33,.94),rgba(7,24,18,.94));border:1px solid var(--gold-dim);border-radius:24px;padding:34px 30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
   .blessing-card .star{font-size:26px;color:var(--gold);text-shadow:0 0 18px rgba(255,210,110,.8)}
-  .blessing-card h3{margin:10px 0 6px;font-family:"Noto Serif SC",serif;font-size:clamp(24px,4.5vw,36px);letter-spacing:.1em;color:#ffe9b0}
-  .blessing-card .to{font-family:"Noto Serif SC",serif;font-size:17px;color:#fff3d6;margin-bottom:10px}
+  .blessing-card h3{margin:10px 0 6px;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:clamp(24px,4.5vw,36px);letter-spacing:.1em;color:#ffe9b0}
+  .blessing-card .to{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:17px;color:#fff3d6;margin-bottom:10px}
   .blessing-card p{margin:0 0 20px;font-size:14px;line-height:1.9;color:var(--muted);white-space:pre-wrap}
   .blessing-card .btnrow{justify-content:center;margin:0}
 
@@ -139,16 +138,28 @@
   #camToast.show{display:block;animation:fadeIn .3s ease}
   #camToast p{margin:0 0 12px;font-size:13.5px;line-height:1.8;color:var(--ink)}
   #camToast .btnrow{justify-content:flex-end;margin:0}
+  #camToastTitle{margin:0 0 6px;font-size:16px;font-weight:800;color:#ffe9b0;letter-spacing:.04em}
+  /* 摄像头分步状态：库就绪→请求权限→视频流开→识别首帧→检测到手 */
+  .cam-steps{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 12px}
+  .cam-steps span{flex:1 1 auto;text-align:center;font-size:10.5px;line-height:1.5;padding:3px 4px;border-radius:8px;background:rgba(255,255,255,.06);color:rgba(220,240,226,.45);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+  .cam-steps span.doing{background:rgba(243,207,122,.22);color:#ffe9b0;border-color:var(--gold-dim);font-weight:700}
+  .cam-steps span.done{background:rgba(57,217,138,.20);color:#b9ffd9;border-color:rgba(57,217,138,.45)}
+  .cam-steps span.fail{background:rgba(228,87,77,.22);color:#ffd2cc;border-color:rgba(228,87,77,.55)}
+  #btnCam{min-height:46px;padding:10px 18px;font-size:14.5px;font-weight:800;flex:1;justify-content:center}
+  .lib-check{margin:9px 0 0;font-size:11.5px;line-height:1.6;color:rgba(220,240,226,.62)}
+  .lib-check.bad{color:#ffc9a3;font-weight:700}
+  .gate-card .lib-check{margin-top:9px}
 
   /* ---------- 启动遮罩 ---------- */
-  /* 启动条：只占屏幕底部，整棵树和树上挂好的 5 张奶龙照片
-     一打开就看得见，不用先点任何按钮；点按钮后整条收起 */
-  .gate{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:56px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,rgba(2,8,20,0),rgba(2,8,20,.55) 62%);pointer-events:none}
+  /* 启动条：悬在雪面之上，整棵树、树上 5 张奶龙照片和底部
+     一整片雪地一打开就看得见；卡片下方留出雪带高度，不遮雪地，
+     也不用渐变压暗雪面。点按钮后整条收起。 */
+  .gate{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:40px 14px calc(13dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
   body.gated .panel,body.gated .topbar,body.gated .cam-wrap,body.gated .guide{display:none}
   .gate.hide{display:none}
   .gate-card{pointer-events:auto;text-align:center;width:min(680px,100%);background:rgba(9,22,48,.86);border:1px solid var(--panel-line);border-radius:20px;padding:13px 20px 11px;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.55)}
   .gate-card .star{display:inline-block;vertical-align:middle;margin-right:8px;font-size:20px;color:var(--gold);text-shadow:0 0 18px rgba(255,210,110,.8)}
-  .gate-card h2{display:inline-block;vertical-align:middle;margin:0;font-family:"Noto Serif SC",serif;font-size:clamp(20px,3.4vw,27px);letter-spacing:.12em;color:#ffe9b0}
+  .gate-card h2{display:inline-block;vertical-align:middle;margin:0;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:clamp(20px,3.4vw,27px);letter-spacing:.12em;color:#ffe9b0}
   .gate-card .gate-ver{display:inline-block;vertical-align:middle;margin:0 0 0 10px}
   .gate-card p{font-size:12.5px;line-height:1.7;color:var(--muted);margin:7px 0 11px}
   .gate-card .btnrow{justify-content:center;margin:0}
@@ -216,7 +227,7 @@
   .gift-card-wrap.show{display:flex;animation:fadeIn .35s ease}
   .gift-card{max-width:420px;width:100%;text-align:center;background:linear-gradient(180deg,rgba(20,48,36,.96),rgba(8,26,19,.96));border:1px solid var(--gold-dim);border-radius:22px;padding:30px 28px 24px;box-shadow:0 26px 70px rgba(0,0,0,.6)}
   .gift-card .big{font-size:52px;line-height:1.1}
-  .gift-card h3{margin:10px 0 8px;font-family:"Noto Serif SC",serif;font-size:clamp(20px,3.6vw,27px);letter-spacing:.08em;color:#ffe9b0}
+  .gift-card h3{margin:10px 0 8px;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:clamp(20px,3.6vw,27px);letter-spacing:.08em;color:#ffe9b0}
   .gift-card p{margin:0 0 18px;font-size:14px;line-height:1.85;color:var(--muted)}
   .gift-card .btnrow{justify-content:center;margin:0}
   @media (prefers-reduced-motion:reduce){ #santaFly .bob,#santaHint,#santaFly .leg,#santaFly .bulb,#santaFly .twinkle{animation:none} }
@@ -254,11 +265,11 @@
   #namePrompt.show{display:flex;animation:fadeIn .35s ease}
   .name-prompt-card{max-width:420px;width:100%;text-align:center;background:linear-gradient(180deg,#f9a8c9,#f48fb8);border:2px solid #ffd9e8;border-radius:26px;padding:30px 28px 24px;box-shadow:0 26px 70px rgba(0,0,0,.6);color:#40231a}
   .name-prompt-card .np-star{font-size:24px;color:#eaff6a;text-shadow:0 1px 0 #b8c93a,0 0 14px rgba(234,255,106,.8)}
-  .name-prompt-card h3{margin:8px 0 4px;font-family:"Pacifico",cursive;font-weight:400;font-size:clamp(26px,5vw,36px);color:#40231a}
+  .name-prompt-card h3{margin:8px 0 4px;font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;font-weight:400;font-size:clamp(26px,5vw,36px);color:#40231a}
   .name-prompt-card p{margin:0 0 16px;font-size:13.5px;line-height:1.7;color:#6b3a2a}
-  .name-prompt-card input{width:100%;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid rgba(64,35,26,.35);background:rgba(255,255,255,.85);color:#40231a;font-size:17px;font-family:"Pacifico",cursive;text-align:center}
+  .name-prompt-card input{width:100%;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid rgba(64,35,26,.35);background:rgba(255,255,255,.85);color:#40231a;font-size:17px;font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;text-align:center}
   .name-prompt-card input:focus{outline:3px solid rgba(234,255,106,.75);outline-offset:1px}
-  .name-prompt-card input::placeholder{font-family:"Noto Sans SC",sans-serif;font-size:14px;color:#a97a68}
+  .name-prompt-card input::placeholder{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:14px;color:#a97a68}
   .name-prompt-card .np-hint{min-height:20px;margin:8px 0 4px;font-size:12.5px;color:#8f1d3f;font-weight:700}
   .name-prompt-card .btnrow{justify-content:center;margin:0}
   .name-prompt-card button{border-color:rgba(64,35,26,.3);background:rgba(255,255,255,.55);color:#40231a}
@@ -268,7 +279,7 @@
   #photoChoice{position:fixed;inset:0;z-index:14;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,20,.62)}
   #photoChoice.show{display:flex;animation:fadeIn .3s ease}
   .photo-choice-card{max-width:460px;width:100%;max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center;background:linear-gradient(180deg,rgba(16,36,74,.97),rgba(9,22,48,.97));border:1px solid var(--panel-line);border-radius:24px;padding:24px 22px 20px;box-shadow:0 26px 70px rgba(0,0,0,.65);color:var(--ink)}
-  .photo-choice-card h3{margin:0 0 6px;font-family:"Noto Serif SC",serif;font-size:21px;letter-spacing:.08em;color:#ffe9b0}
+  .photo-choice-card h3{margin:0 0 6px;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:21px;letter-spacing:.08em;color:#ffe9b0}
   .photo-choice-card p{margin:0 0 14px;font-size:13px;line-height:1.7;color:var(--muted)}
   .pc-thumbs{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 16px}
   .pc-thumbs img{width:58px;height:58px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.85);box-shadow:0 5px 14px rgba(0,0,0,.4);background:#fff}
@@ -286,12 +297,12 @@
   #nameShow.bye .name-show-card{opacity:0;transform:scale(.92);transition:opacity .55s ease,transform .55s ease}
   /* 名字秀：无背景卡——文字直接悬浮在画面上，立体金字旋转两圈后，金黄 666 与星星才浮现 */
   .name-show-card{position:relative;text-align:center;padding:30px 40px;max-width:min(88vw,680px);perspective:900px}
-  .name-show-word{font-family:"Pacifico",cursive;font-weight:400;line-height:1.25;color:#ffd94d;white-space:nowrap;transform-style:preserve-3d;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #ba7805,0 5px 0 #a56603,0 6px 0 #8f5502,0 12px 26px rgba(0,0,0,.6),0 0 30px rgba(255,201,60,.5)}
+  .name-show-word{font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;font-weight:400;line-height:1.25;color:#ffd94d;white-space:nowrap;transform-style:preserve-3d;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #ba7805,0 5px 0 #a56603,0 6px 0 #8f5502,0 12px 26px rgba(0,0,0,.6),0 0 30px rgba(255,201,60,.5)}
   #nameShow.show .name-show-word{animation:nameSpin3d 1.7s cubic-bezier(.15,.8,.3,1) both}
   @keyframes nameSpin3d{0%{transform:rotateY(0deg) scale(.55);opacity:0}10%{opacity:1}100%{transform:rotateY(720deg) scale(1);opacity:1}}
   .name-show-sub{margin-top:16px;font-size:30px;font-weight:800;letter-spacing:.42em;text-indent:.42em;color:#ffd94d;opacity:0;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #a56603,0 8px 18px rgba(0,0,0,.55),0 0 22px rgba(255,201,60,.55)}
   #nameShow.show .name-show-sub{animation:goldIn .55s ease 1.55s both}
-  .name-show-cheer{margin-top:14px;font-family:"Noto Serif SC",serif;font-size:clamp(26px,5vw,38px);font-weight:900;letter-spacing:.08em;line-height:1.3;white-space:nowrap;color:#fff3d6;opacity:0;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #a56603,0 9px 20px rgba(0,0,0,.6),0 0 24px rgba(255,201,60,.6)}
+  .name-show-cheer{margin-top:14px;font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:clamp(26px,5vw,38px);font-weight:900;letter-spacing:.08em;line-height:1.3;white-space:nowrap;color:#fff3d6;opacity:0;text-shadow:0 1px 0 #f0b41e,0 2px 0 #e09e12,0 3px 0 #cd8a0a,0 4px 0 #a56603,0 9px 20px rgba(0,0,0,.6),0 0 24px rgba(255,201,60,.6)}
   #nameShow.show .name-show-cheer{animation:cheerPop .6s cubic-bezier(.2,1.6,.4,1) 2.05s both}
   @keyframes cheerPop{0%{opacity:0;transform:scale(.4) rotate(-4deg)}60%{opacity:1;transform:scale(1.1) rotate(1.5deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}
   .name-orbit{position:absolute;inset:-46px -30px;pointer-events:none;opacity:0}
@@ -300,7 +311,7 @@
   .name-orbit .orb{position:absolute;transform:translate(-50%,-50%);line-height:1;animation:orbTwinkle 1.6s ease-in-out infinite,orbFloat 3.4s ease-in-out infinite}
   .name-orbit .orb.star{color:#ffd94d;text-shadow:0 1px 0 #c9962e,0 0 14px rgba(255,217,77,.95)}
   .name-orbit .orb.star.yel{color:#ffe066;text-shadow:0 1px 0 #d9a441,0 0 14px rgba(255,224,102,.95)}
-  .name-orbit .orb.six{font-family:"Pacifico",cursive;color:#ffd21f;text-shadow:0 2px 0 #b8860b,0 0 10px rgba(255,210,31,.85)}
+  .name-orbit .orb.six{font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;color:#ffd21f;text-shadow:0 2px 0 #b8860b,0 0 10px rgba(255,210,31,.85)}
   @keyframes orbTwinkle{0%,100%{opacity:1}50%{opacity:.45}}
   @keyframes orbFloat{0%,100%{margin-top:0}50%{margin-top:-9px}}
   @media (max-width:760px){ .name-show-card{padding:24px 16px} .name-show-sub{font-size:24px} .name-show-cheer{margin-top:10px} }
@@ -331,7 +342,7 @@
      做成透明玻璃字压进雪面——字母填充是半透明的冰蓝玻璃渐变（上白高光→中冰蓝→下透亮），
      白色描边勾出玻璃边缘，drop-shadow 做上沿压痕暗影 + 下沿雪面高光 + 柔和投影，
      透过字母能隐约透出底下雪面，像一块块冰玻璃嵌在雪里 */
-  .sm-word{font-family:"Lobster Two","Berkshire Swash","Great Vibes",cursive;font-weight:700;white-space:nowrap;-webkit-text-stroke:.7px rgba(250,253,255,.55);filter:drop-shadow(0 -2px 3px rgba(58,88,128,.45)) drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 3px 2px rgba(255,255,255,.5)) drop-shadow(2px 6px 11px rgba(84,116,158,.38))}
+  .sm-word{font-family:"Segoe Script","Brush Script MT","Bradley Hand",cursive;font-weight:700;white-space:nowrap;-webkit-text-stroke:.7px rgba(250,253,255,.55);filter:drop-shadow(0 -2px 3px rgba(58,88,128,.45)) drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 3px 2px rgba(255,255,255,.5)) drop-shadow(2px 6px 11px rgba(84,116,158,.38))}
   .sm-line1 .sm-word{font-size:clamp(64px,15vw,142px)}
   .sm-line2 .sm-word{font-size:clamp(56px,12.8vw,124px)}
   .sm-line3 .sm-word{font-size:clamp(54px,12vw,116px)}
@@ -416,9 +427,11 @@
     .panel-clean-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     .exit-clean{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
     #camToast{top:64px}
-    .gate{padding:44px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .gate-card{padding:11px 14px 12px}
-    .gate-card p{font-size:12px;line-height:1.65}
+    /* 手机启动卡抬到雪面之上并压矮：下方露出约 16dvh 雪带 */
+    .gate{padding:32px 10px calc(16dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .gate-card{padding:9px 14px 10px}
+    .gate-card p{font-size:11.5px;line-height:1.55;margin:5px 0 8px}
+    .gate-card .lib-check{margin-top:6px;font-size:11px;line-height:1.5}
     /* 手机上启动条压矮：按钮并排、隐藏小字，不挡树和照片 */
     .gate-card .btnrow{flex-wrap:nowrap}
     .gate-card .btnrow button{flex:1;justify-content:center;min-height:42px!important;padding:8px 6px!important;font-size:13.5px!important;white-space:nowrap}
@@ -436,7 +449,7 @@
 <div id="loveFinale" aria-hidden="true">
   <div class="love-ring" id="loveRing"></div>
   <div class="love-center">
-    <img id="loveImg" src="assets/asset-4558b27edee7.png" alt="粉色气球字 LOVE" />
+    <img id="loveImg" src="assets/love-balloons.png" alt="粉色气球字 LOVE" />
     <div class="love-note">love is all</div>
   </div>
 </div>
@@ -503,7 +516,7 @@
 <div id="helper" role="button" tabindex="0" aria-label="奶龙小助手，双击逗它" title="双击逗逗奶龙">
   <div class="helper-bubble" id="helperBubble"></div>
   <div class="helper-bob">
-    <img class="helper-figure" id="helperFaceImg" src="assets/asset-09606f0daaa6.png" alt="奶龙小助手" />
+    <img class="helper-figure" id="helperFaceImg" src="assets/helper-nailoong.png" alt="奶龙小助手" />
     <div class="helper-carry" id="helperCarry"></div>
   </div>
 </div>
@@ -518,7 +531,9 @@
 
 <div class="cam-wrap" id="camWrap">
   <div class="cam-box">
-    <video id="camVideo" playsinline muted></video>
+    <!-- iOS Safari / 微信 X5 内核：playsinline + webkit-playsinline 防全屏接管，
+         x5 属性防微信把视频层顶到最上层；muted+autoplay 保证能自动播放 -->
+    <video id="camVideo" autoplay muted playsinline webkit-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" disablepictureinpicture></video>
     <canvas id="camCanvas" width="320" height="240"></canvas>
   </div>
   <div class="gesture-pill"><span id="gestureName">等待摄像头</span><small id="gestureHint">也可以用鼠标拖动旋转 · 滚轮缩放</small><div class="g-progress" aria-hidden="true"><i id="gProgBar"></i></div><div class="g-fingers" id="gFingers" aria-hidden="true"><span>拇</span><span>食</span><span>中</span><span>无</span><span>小</span></div></div>
@@ -526,6 +541,7 @@
 </div>
 
 <div id="camToast" role="alert">
+  <p id="camToastTitle">📷 摄像头没打开</p>
   <p id="camToastText"></p>
   <div class="btnrow">
     <button class="primary" id="btnCamRetry">🔄 重试摄像头</button>
@@ -541,6 +557,9 @@
   <div class="btnrow">
     <button class="primary" id="btnCam">📷 开启摄像头识别</button>
     <button id="btnMusic">🎵 音乐：关</button>
+  </div>
+  <div class="cam-steps" id="camSteps" aria-label="摄像头启动进度">
+    <span data-step="lib">① 库就绪</span><span data-step="perm">② 请求权限</span><span data-step="stream">③ 视频流开</span><span data-step="frame">④ 识别首帧</span><span data-step="hand">⑤ 检测到手</span>
   </div>
 
   <div class="field">
@@ -613,9 +632,9 @@
   <div class="field">
     <label>🌄 页面背景 · 点图切换 / 上传图片换背景</label>
     <div class="bg-presets" id="bgPresets">
-      <button type="button" class="bg-preset" data-bg="assets/asset-f6749584c820.jpg" data-name="圣诞小镇（内置背景）"><img src="assets/asset-f6749584c820.jpg" alt="圣诞小镇背景预览" /><span>🎨 圣诞小镇</span></button>
-      <button type="button" class="bg-preset" data-bg="assets/asset-e06edd678041.jpg" data-name="雪夜村庄（内置背景）"><img src="assets/asset-e06edd678041.jpg" alt="雪夜村庄背景预览" /><span>🏘️ 雪夜村庄</span></button>
-      <button type="button" class="bg-preset" data-bg="assets/asset-e6cee3cbb93b.jpg" data-name="冬日红屋（内置背景）"><img src="assets/asset-e6cee3cbb93b.jpg" alt="冬日红屋背景预览" /><span>🏠 冬日红屋</span></button>
+      <button type="button" class="bg-preset" data-bg="assets/bg-town.jpg" data-name="圣诞小镇（内置背景）"><img src="assets/bg-town.jpg" alt="圣诞小镇背景预览" /><span>🎨 圣诞小镇</span></button>
+      <button type="button" class="bg-preset" data-bg="assets/bg-village.jpg" data-name="雪夜村庄（内置背景）"><img src="assets/bg-village.jpg" alt="雪夜村庄背景预览" /><span>🏘️ 雪夜村庄</span></button>
+      <button type="button" class="bg-preset" data-bg="assets/bg-wonderland.jpg" data-name="冬日红屋（内置背景）"><img src="assets/bg-wonderland.jpg" alt="冬日红屋背景预览" /><span>🏠 冬日红屋</span></button>
     </div>
     <div class="btnrow" style="margin:0">
       <label class="file-btn">🖼️ 上传背景图<input type="file" id="bgInput" accept="image/*" /></label>
@@ -633,19 +652,19 @@
   <div class="field">
     <label>🖼️ 照片挂上树 · 默认是 5 张奶龙（可换成你的，只在本机显示）</label>
     <div class="photo-defaults" aria-label="默认照片预览">
-      <img src="assets/asset-959ebb53f849.jpg" alt="默认照片：奶龙双手比心" />
-      <img src="assets/asset-9f94199ee7f4.jpg" alt="默认照片：奶龙戴白帽子" />
-      <img src="assets/asset-c9aac69014ed.jpg" alt="默认照片：奶龙挥手" />
-      <img src="assets/asset-c6f27da8dbd4.jpg" alt="默认照片：奶龙穿黄雨衣戴蓝帽子" />
-      <img src="assets/asset-ffff619bd8d2.jpg" alt="默认照片：奶龙与牛、黄色小狗夜景合影" />
+      <img src="assets/default-photo-1.jpg" alt="默认照片：奶龙双手比心" />
+      <img src="assets/default-photo-2.jpg" alt="默认照片：奶龙戴白帽子" />
+      <img src="assets/default-photo-3.jpg" alt="默认照片：奶龙挥手" />
+      <img src="assets/default-photo-4.jpg" alt="默认照片：奶龙穿黄雨衣戴蓝帽子" />
+      <img src="assets/default-photo-5.jpg" alt="默认照片：奶龙与牛、黄色小狗夜景合影" />
     </div>
     <div class="btnrow" style="margin:0">
       <label class="file-btn">📷 选择我的照片<input type="file" id="photoInput" accept="image/*" multiple /></label>
-      <button id="btnPinchPhoto">🤏 捏合看照片（模拟）</button>
+      <button id="btnPinchPhoto">👌 比 OK（食指和大拇指捏合）查看照片（模拟）</button>
       <button id="btnRestorePhotos">💛 恢复默认奶龙</button>
       <button id="btnClearPhotos">清除照片</button>
     </div>
-    <p class="desc" style="margin:8px 0 0">打开页面树上就挂着 5 张奶龙照片；选了自己的照片后，可以<b style="color:#ffe9b0">更换</b>默认照片，或<b style="color:#ffe9b0">保留</b>奶龙一起挂。照片以拍立得挂饰随树旋转；对着镜头<b style="color:#ffe9b0">拇指食指捏合、其余三指张开</b>，照片旋转放大到画面前方，再捏合一次挂回树上，多张依次轮换。</p>
+    <p class="desc" style="margin:8px 0 0">打开页面树上就挂着 5 张奶龙照片；选了自己的照片后，可以<b style="color:#ffe9b0">更换</b>默认照片，或<b style="color:#ffe9b0">保留</b>奶龙一起挂。照片以拍立得挂饰随树旋转；对着镜头<b style="color:#ffe9b0">比 OK（食指和大拇指捏合）</b>、其余三指自然伸展，照片旋转放大到画面前方，再比 OK（食指和大拇指捏合）一次挂回树上，多张依次轮换。</p>
   </div>
 
   <div class="field">
@@ -663,7 +682,7 @@
       <button id="btnGather">✊ 聚拢成树</button>
       <button id="btnBloom">🖐️ 散开绽放</button>
       <button id="btnSpin">🔄 旋转一圈</button>
-      <button id="btnLight">☝️ 换灯光颜色（模拟食指指天）</button>
+      <button id="btnLight">👍 点赞换灯光颜色（模拟）</button>
     </div>
   </div>
 
@@ -678,12 +697,12 @@
       <label for="name666Input">✨ Your name in English · 名字秀要用的英文名</label>
       <input type="text" id="name666Input" maxlength="18" placeholder="Type your name in English…" autocomplete="off" />
     </div>
-    <p class="desc" style="margin:8px 0 0">新手势只看<b style="color:#ffe9b0">哪几根手指伸直</b>，彼此形态完全不同：<b style="color:#ffe9b0">🤏 拇指食指捏合</b>（其余三指张开）把树上照片旋转放大到面前，再捏合挂回；<b style="color:#ffe9b0">☝️ 只伸食指指天</b>换灯光；<b style="color:#ffe9b0">🤟 拇指+食指+小指伸直</b>粒子成爱心；<b style="color:#ffe9b0">✋ 食指+中指+无名指竖起</b>（小指和拇指收起）放爱心气球，点气球看 LOVE；<b style="color:#ffe9b0">🤘 食指+小指伸直</b>（拇指收起）弹出英文名输入。每个动作保持约半秒触发，右上角进度条走满即确认。</p>
+    <p class="desc" style="margin:8px 0 0">新手势只看<b style="color:#ffe9b0">哪几根手指伸直</b>，彼此形态完全不同：<b style="color:#ffe9b0">👌 比 OK（食指和大拇指捏合）查看照片</b>、其余三指自然伸展，把树上照片旋转放大到面前，再比 OK（食指和大拇指捏合）挂回；<b style="color:#ffe9b0">👍 点赞换灯光颜色</b>（大拇指竖起、其余四指握拢）；<b style="color:#ffe9b0">🤟 拇指+食指+小指伸直</b>粒子成正面爱心、像心跳一样绽放，爱心出现后移动手，爱心左右摆动；<b style="color:#ffe9b0">✋ 食指+中指+无名指竖起</b>（小指和拇指收起）放爱心气球，点气球看 LOVE；<b style="color:#ffe9b0">🤘 食指+小指伸直</b>（拇指收起）弹出英文名输入。每个动作保持约半秒触发，右上角进度条走满即确认。</p>
   </div>
 
   <div class="field">
     <label for="trainLabel">🧠 手势训练 · 给姿势起名，点「采集样本」</label>
-    <input type="text" id="trainLabel" maxlength="10" placeholder="例如：捏合 / 食指 / 爱你手势" />
+    <input type="text" id="trainLabel" maxlength="10" placeholder="例如：OK / 食指 / 爱你手势" />
     <div class="btnrow" style="margin-top:8px">
       <button id="btnTrain" disabled>＋ 采集样本</button>
       <button id="btnClearTrain">清空训练集</button>
@@ -697,9 +716,9 @@
 <div class="guide" id="guide">
   <div class="chip" data-g="fist"><b>✊ 握拳</b> 聚拢成树</div>
   <div class="chip" data-g="open"><b>🖐️ 张开手掌</b> 散开 · 左右移动旋转</div>
-  <div class="chip" data-g="pinch"><b>🤏 拇指食指捏合·其余三指张开</b> 照片旋转放大 · 再捏合挂回</div>
-  <div class="chip" data-g="point"><b>☝️ 只伸食指指天</b> 灯光变色（保持约半秒）</div>
-  <div class="chip" data-g="love"><b>🤟 拇指+食指+小指伸直</b> 粒子聚成爱心</div>
+  <div class="chip" data-g="pinch"><b>👌 比 OK（食指和大拇指捏合）查看照片</b> 再比 OK（食指和大拇指捏合）挂回</div>
+  <div class="chip" data-g="thumb"><b>👍 点赞换灯光颜色</b> 大拇指竖起·其余四指握拢（保持约半秒）</div>
+  <div class="chip" data-g="love"><b>🤟 正面爱心心跳绽放 · 移动手左右摆动</b> 拇指+食指+小指伸直</div>
   <div class="chip" data-g="three"><b>✋ 食+中+无名指竖起</b> 爱心气球升起 · 点气球有惊喜</div>
   <div class="chip" data-g="rock"><b>🤘 食指+小指伸直</b> 输入英文名 · 名字星光秀</div>
   <div class="chip"><b>🎅 点圣诞老人</b> 抛礼盒 · <b>🎁 点礼盒</b> 开祝福</div>
@@ -1020,16 +1039,84 @@
     <div class="star">✦</div>
     <h2>手势圣诞树</h2>
     <div class="gate-ver"><span class="ver-badge">版本 · sata6</span></div>
-    <p>🎄 树上已经挂好 <b style="color:#ffe9b0">5 张奶龙照片</b>，一进来就能看见。开启摄像头后：✊ 握拳聚拢 · 🖐️ 张掌散开 · 🤏 捏合把照片放大到面前、再捏合挂回；也可在控制台换成你的照片，或保留奶龙一起挂。🎵 背景歌单 7 首自动轮播。</p>
+    <p>🎄 树上已经挂好 <b style="color:#ffe9b0">5 张奶龙照片</b>，一进来就能看见。开启摄像头后：✊ 握拳聚拢 · 🖐️ 张掌散开 · 👌 比 OK（食指和大拇指捏合）查看照片、再比 OK（食指和大拇指捏合）挂回；也可在控制台换成你的照片，或保留奶龙一起挂。🎵 背景歌单 7 首自动轮播。</p>
     <div class="btnrow">
       <button class="primary" id="btnEnterCam" style="min-height:46px;padding:10px 22px;font-size:15px">📷 开启摄像头进入</button>
       <button id="btnEnterMouse" style="min-height:46px;padding:10px 22px;font-size:15px">✋ 不用摄像头，先玩玩</button>
     </div>
-    <p class="tiny">摄像头画面只在你自己的浏览器里识别，不会上传。手机请用 Safari / Chrome 打开并允许摄像头权限。</p>
+    <p class="tiny">摄像头画面只在你自己的浏览器里识别，不会上传。手机请用 Safari / Chrome 打开并允许摄像头权限；电脑请用 Edge / Chrome。</p>
+    <p class="lib-check" id="libCheck">正在自检本地组件…</p>
+    <div class="btnrow" id="libRetryRow" style="display:none;margin-top:9px">
+      <button class="primary" id="btnLibRetry" type="button">🔄 刷新重试</button>
+    </div>
   </div>
 </div>
+<script>
+/* 开头自检：本地库缺哪项就在启动卡上明示（主脚本若因缺库中断，
+   这段独立脚本和文末兜底脚本仍能把原因说清、把按钮接上） */
+(function(){
+  var missing = [];
+  if (!window.THREE) missing.push('3D 引擎（three.min.js）');
+  if (!window.Hands) missing.push('手势识别库（hands.js）');
+  if (!window.drawConnectors) missing.push('手部描线工具（drawing_utils.js）');
+  window.__libMissing = missing;
+  var el = document.getElementById('libCheck');
+  if (!el) return;
+  if (missing.length){
+    el.textContent = '⚠️ 本地组件没加载完整：' + missing.join('、') + '。点「刷新重试」重新加载；还不行就换 Edge / Chrome / Safari 打开。';
+    el.classList.add('bad');
+    var row = document.getElementById('libRetryRow');
+    if (row) row.style.display = 'flex';
+    var btn = document.getElementById('btnLibRetry');
+    if (btn) btn.addEventListener('click', function(){ location.reload(); });
+  } else {
+    el.textContent = '✓ 本地组件已就绪（3D 引擎 + 手势识别库），点上面按钮即可开摄像头。';
+  }
+  /* 早期接线：主体脚本（场景构建）推迟执行期间点按钮也不能没反应。
+     在点击手势里立刻请求摄像头（手机要求手势触发），把视频流
+     promise 存下，主体脚本就绪后自动接管走完识别流程。 */
+  function earlyCam(){
+    if (window.__camWired || window.__earlyStreamPromise) return;
+    var gate = document.getElementById('gate');
+    if (gate) gate.classList.add('hide');
+    document.body.classList.remove('gated');
+    window.__earlyIntent = 'cam';
+    var pill = document.getElementById('gestureName');
+    var hint = document.getElementById('gestureHint');
+    if (missing.length || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.isSecureContext === false){
+      /* 条件不满足也存一个已拒绝的 promise，主体就绪后统一报错提示 */
+      window.__earlyStreamPromise = Promise.reject(Object.assign(new Error('early-check'), { name: missing.length ? 'LibMissingError' : 'NotSupportedError' }));
+      window.__earlyStreamPromise.catch(function(){});
+      if (pill) pill.textContent = '正在准备…';
+      return;
+    }
+    if (pill) pill.textContent = '等待摄像头权限';
+    if (hint) hint.textContent = '弹出提示时点「允许」';
+    window.__earlyStreamPromise = navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }
+    });
+    window.__earlyStreamPromise.catch(function(){});
+  }
+  var bEnter = document.getElementById('btnEnterCam');
+  if (bEnter) bEnter.addEventListener('click', earlyCam);
+  var bCam = document.getElementById('btnCam');
+  if (bCam) bCam.addEventListener('click', earlyCam);
+  var bMouse = document.getElementById('btnEnterMouse');
+  if (bMouse) bMouse.addEventListener('click', function(){
+    if (window.__camWired) return;
+    var gate = document.getElementById('gate');
+    if (gate) gate.classList.add('hide');
+    document.body.classList.remove('gated');
+    window.__earlyIntent = 'mouse';
+  });
+})();
+</script>
 
 <script>
+/* 推迟到 DOMContentLoaded 之后空闲时执行：场景构建较重，
+   先让启动卡渲染出来、页面先可交互，脚本间顺序保持不变 */
+(function(){ var __run = function(){
 /* ============================================================
    手势交互圣诞树 · Three.js 粒子树 + MediaPipe Hands
    造型（sata4）：按参考图换成茂密翠绿锥形大树——实心深浅绿叶粒子、
@@ -1037,9 +1124,9 @@
    背景纵深雪村（弯路/栅栏路灯/三层小屋/石桥教堂向远方延伸）；
    圣诞老人红金雪橇双驯鹿（sata6 按参考图重绘，飞行带星尘荧光拖尾）；
    张掌散开粒子星云、握拳聚拢回这棵树。
-   手势（sata3 集保留）：握拳聚拢 / 张掌散开+移动旋转 / 捏合看照片 /
-   食指指天换灯 / 爱你手势成爱心 / 三指竖起放气球 / 摇滚手势名字秀 /
-   捏合把树上照片旋转放大到面前、再捏合挂回
+   手势（sata3 集保留）：握拳聚拢 / 张掌散开+移动旋转 / 比 OK（食指和大拇指捏合）看照片 /
+   点赞换灯 / 爱你手势成正面爱心（心跳绽放，移动手左右摆动） / 三指竖起放气球 / 摇滚手势名字秀 /
+   比 OK（食指和大拇指捏合）把树上照片旋转放大到面前、再比 OK（食指和大拇指捏合）挂回
    训练：内存样本最近邻匹配（本页会话内有效）
 ============================================================ */
 (function(){
@@ -1227,6 +1314,18 @@ for (var li=0; li<LCOUNT; li++){
 }
 var lightHeart = new Float32Array(LCOUNT*3);
 for (var lhi=0; lhi<LCOUNT; lhi++) heartPoint(lightHeart, lhi);
+/* 心跳绽放的边缘权重：离爱心中心 (0,4.05) 越远权重越大，
+   心跳时边缘粒子向外绽开得比中心多，收回时也先落回轮廓 */
+function heartEdgeWeights(pos, n){
+  var edge = new Float32Array(n);
+  for (var ei=0; ei<n; ei++){
+    var edx = pos[ei*3], edy = pos[ei*3+1] - 4.05;
+    edge[ei] = Math.pow(Math.min(1, Math.sqrt(edx*edx + edy*edy) / 3.2), 1.6);
+  }
+  return edge;
+}
+var heartEdge = heartEdgeWeights(heartPos, COUNT);
+var lightHeartEdge = heartEdgeWeights(lightHeart, LCOUNT);
 var lightGeo = new THREE.BufferGeometry();
 lightGeo.setAttribute('position', new THREE.BufferAttribute(lightTree.slice(), 3));
 lightGeo.setAttribute('color', new THREE.BufferAttribute(lightColors, 3));
@@ -2220,16 +2319,16 @@ function loadSticker(url, w, onReady){
 }
 /* 大件场景装饰：摆在树下/雪地两侧，按大小错落，不挡树身与照片 */
 [
-  { url:'assets/asset-4791c9f56b1c.png', x:-4.2, z:0.3,  w:2.7 },
-  { url:'assets/asset-4fd00941a24b.png',       x:-5.1, z:-1.7, w:1.7 },
-  { url:'assets/asset-19438073aa07.png',         x:-3.0, z:2.5,  w:2.3 },
-  { url:'assets/asset-b1c64e012c58.png',        x:-1.5, z:3.0,  w:1.3 },
-  { url:'assets/asset-015264259dc9.png',     x: 1.6, z:3.0,  w:1.5 },
-  { url:'assets/asset-b1e7512923eb.png',      x: 3.0, z:2.5,  w:1.5 },
-  { url:'assets/asset-ab0121965250.png',       x: 4.55, z:2.2, w:1.55 },
-  { url:'assets/asset-f3416cfbafaf.png',   x: 4.3, z:0.3,  w:2.3 },
-  { url:'assets/asset-fd6eb03ea829.png',       x: 5.0, z:-1.7, w:2.0 },
-  { url:'assets/asset-b1e776f9ee88.png',    x: 3.3, z:-2.1, w:1.25 }
+  { url:'assets/el-gingerhouse.png', x:-4.2, z:0.3,  w:2.7 },
+  { url:'assets/el-frame.png',       x:-5.1, z:-1.7, w:1.7 },
+  { url:'assets/el-car.png',         x:-3.0, z:2.5,  w:2.3 },
+  { url:'assets/el-cake.png',        x:-1.5, z:3.0,  w:1.3 },
+  { url:'assets/el-pudding.png',     x: 1.6, z:3.0,  w:1.5 },
+  { url:'assets/el-parcel.png',      x: 3.0, z:2.5,  w:1.5 },
+  { url:'assets/el-vinyl.png',       x: 4.55, z:2.2, w:1.55 },
+  { url:'assets/el-snowglobe.png',   x: 4.3, z:0.3,  w:2.3 },
+  { url:'assets/el-santa.png',       x: 5.0, z:-1.7, w:2.0 },
+  { url:'assets/el-minitree.png',    x: 3.3, z:-2.1, w:1.25 }
 ].forEach(function(it){
   loadSticker(it.url, it.w, function(sp, w, h){
     sp.position.set(it.x, h / 2 + 0.03, it.z);
@@ -2238,7 +2337,7 @@ function loadSticker(url, w, onReady){
   });
 });
 /* 顶部横幅 MERRY CHRISTMAS */
-[['assets/asset-13b14f18c44d.png', -1.85, 2.3], ['assets/asset-c298f9608bda.png', 2.05, 3.5]].forEach(function(b, bi){
+[['assets/el-banner-merry.png', -1.85, 2.3], ['assets/el-banner-christmas.png', 2.05, 3.5]].forEach(function(b, bi){
   loadSticker(b[0], b[2], function(sp){
     sp.position.set(b[1], 9.7, -1.6);
     sp.userData.phase = bi * 1.7;
@@ -2249,18 +2348,18 @@ function loadSticker(url, w, onReady){
    角度落在 5 张正面照片的空隙与树侧/背面，不遮照片；
    照片挂位（t,a）：(.20,.72) (.31,2.38) (.42,1.55) (.53,2.72) (.63,.48) */
 [
-  { url:'assets/asset-d90292a1aabe.png',      t:0.26, a:1.08, w:0.62 },
-  { url:'assets/asset-3f2f498e368a.png',         t:0.37, a:2.02, w:0.62 },
-  { url:'assets/asset-ed396f49755a.png',   t:0.48, a:1.02, w:0.68 },
-  { url:'assets/asset-a4c0a454d466.png',       t:0.60, a:2.08, w:0.60 },
-  { url:'assets/asset-d90292a1aabe.png',      t:0.72, a:1.55, w:0.55 },
-  { url:'assets/asset-3f2f498e368a.png',         t:0.40, a:0.02, w:0.58 },
-  { url:'assets/asset-cd1da0edec67.png',t:0.18, a:1.95, w:0.66 },
-  { url:'assets/asset-9a8aa495f9dc.png',    t:0.30, a:3.08, w:0.58 },
-  { url:'assets/asset-d34a4e564d39.png',    t:0.55, a:3.65, w:0.55 },
-  { url:'assets/asset-74613a4cca3d.png',   t:0.78, a:2.95, w:0.55 },
-  { url:'assets/asset-b9c4e39a842d.png',   t:0.50, a:4.90, w:0.62 },
-  { url:'assets/asset-3f2f498e368a.png',         t:0.66, a:5.60, w:0.55 }
+  { url:'assets/el-bauble.png',      t:0.26, a:1.08, w:0.62 },
+  { url:'assets/el-bow.png',         t:0.37, a:2.02, w:0.62 },
+  { url:'assets/el-envelopes.png',   t:0.48, a:1.02, w:0.68 },
+  { url:'assets/el-stamp.png',       t:0.60, a:2.08, w:0.60 },
+  { url:'assets/el-bauble.png',      t:0.72, a:1.55, w:0.55 },
+  { url:'assets/el-bow.png',         t:0.40, a:0.02, w:0.58 },
+  { url:'assets/el-ginger-small.png',t:0.18, a:1.95, w:0.66 },
+  { url:'assets/el-matchbox.png',    t:0.30, a:3.08, w:0.58 },
+  { url:'assets/el-cocktail.png',    t:0.55, a:3.65, w:0.55 },
+  { url:'assets/el-fireproof.png',   t:0.78, a:2.95, w:0.55 },
+  { url:'assets/el-beigetree.png',   t:0.50, a:4.90, w:0.62 },
+  { url:'assets/el-bow.png',         t:0.66, a:5.60, w:0.55 }
 ].forEach(function(it){
   loadSticker(it.url, it.w, function(sp){
     sp.renderOrder = 1;   // 照片 renderOrder 2，永远压在贴纸之上不被遮
@@ -2277,17 +2376,17 @@ function loadSticker(url, w, onReady){
 
 /* --- 照片挂饰 ---
    默认照片：5 张奶龙（assets/default-photo-1~5.jpg），打开页面就挂上树，
-   捏合依次轮换放大。用户选了自己的照片后弹出选择：
+   比 OK（食指和大拇指捏合）依次轮换放大。用户选了自己的照片后弹出选择：
    「更换」= 取下默认（及之前挂的），只挂用户照片；
    「保留」= 默认奶龙留着，用户照片一起挂。
    photoMode: default=只有默认 / mixed=默认+用户 / user=已更换为用户照片 / none=已清除 */
 var photoGroup = new THREE.Group(); treeGroup.add(photoGroup);
 var photoSprites = [];
-var DEFAULT_PHOTOS = ['assets/asset-959ebb53f849.jpg', 'assets/asset-9f94199ee7f4.jpg', 'assets/asset-c9aac69014ed.jpg', 'assets/asset-c6f27da8dbd4.jpg', 'assets/asset-ffff619bd8d2.jpg'];
+var DEFAULT_PHOTOS = ['assets/default-photo-1.jpg', 'assets/default-photo-2.jpg', 'assets/default-photo-3.jpg', 'assets/default-photo-4.jpg', 'assets/default-photo-5.jpg'];
 var defaultPhotoImgs = null;   // 预加载好的默认图，恢复/散开重挂时复用
 var photoMode = 'default';
 /* 树上拍立得挂饰尺寸 = 原 1.05 的 60% = 0.63，不再大面积遮挡树体；
-   捏合放大到面前的 frontScale 不变，展示尺寸照旧 */
+   比 OK（食指和大拇指捏合）放大到面前的 frontScale 不变，展示尺寸照旧 */
 var PHOTO_HOME_SCALE = 0.63;
 /* 前 5 个挂位全部排在朝向镜头的正面弧上（[高度占比, 角度]，
    角度 π/2 = 正对镜头）：页面一打开 5 张就全挂在看得见的树面上，
@@ -2359,7 +2458,7 @@ function loadDefaultPhotos(done){
 loadDefaultPhotos(function(){
   if (photoMode === 'default' && !photoSprites.length) hangDefaultPhotos();
 });
-/* ---- 🤏 捏合看照片：选中照片从树上旋转放大到画面前方，再捏合挂回 ----
+/* ---- 👌 比 OK（食指和大拇指捏合）看照片：选中照片从树上旋转放大到画面前方，再比 OK（食指和大拇指捏合）挂回 ----
    放大目标点取相机前方世界坐标，每帧换算回树坐标系，所以树在转、
    照片也稳稳停在画面中央；放大过程带一整圈旋转，落定后轻轻摇摆。
    多张照片依次轮换；没有照片时撒一把星光并提示先上传。 */
@@ -2368,14 +2467,14 @@ var photoCycle = 0;
 function togglePhotoZoom(){
   if (photoZoom.mode === 'in' || photoZoom.mode === 'shown'){
     photoZoom.mode = 'out'; photoZoom.t0 = performance.now();
-    setGesture('🤏 捏合', '照片挂回树上啦 · 再捏合看下一张', 'pinch');
-    setStatus('照片已挂回树上 🎄 再捏合一次看下一张', true);
+    setGesture('👌 比 OK（食指和大拇指捏合）', '照片挂回树上啦 · 再比 OK（食指和大拇指捏合）看下一张', 'pinch');
+    setStatus('照片已挂回树上 🎄 再比 OK（食指和大拇指捏合）一次看下一张', true);
     return;
   }
   if (!photoSprites.length){
     if (typeof spawnCandyRain === 'function') spawnCandyRain();
-    setGesture('🤏 捏合', '树上还没有照片 · 控制台可恢复默认奶龙', 'pinch');
-    setStatus('捏合识别成功 ✨ 但树上还没有照片——点控制台「恢复默认奶龙」挂回默认照片，或「选择我的照片」挂自己的，再捏合就能放大看', true);
+    setGesture('👌 比 OK（食指和大拇指捏合）', '树上还没有照片 · 控制台可恢复默认奶龙', 'pinch');
+    setStatus('比 OK（食指和大拇指捏合）识别成功 ✨ 但树上还没有照片——点控制台「恢复默认奶龙」挂回默认照片，或「选择我的照片」挂自己的，再比 OK（食指和大拇指捏合）就能放大看', true);
     return;
   }
   bloomTarget = 0; $('bloomRange').value = 0;   // 先聚拢成树，照片才看得见
@@ -2383,8 +2482,8 @@ function togglePhotoZoom(){
   photoCycle++;
   photoZoom.sp = photoSprites[photoZoom.idx];
   photoZoom.mode = 'in'; photoZoom.t0 = performance.now();
-  setGesture('🤏 捏合', '照片旋转放大中 · 再捏合挂回树上', 'pinch');
-  setStatus('捏合识别成功 🤏 第 ' + (photoZoom.idx + 1) + ' / ' + photoSprites.length + ' 张照片放大到面前，再捏合一次挂回', true);
+  setGesture('👌 比 OK（食指和大拇指捏合）', '照片旋转放大中 · 再比 OK（食指和大拇指捏合）挂回树上', 'pinch');
+  setStatus('比 OK（食指和大拇指捏合）识别成功 👌 第 ' + (photoZoom.idx + 1) + ' / ' + photoSprites.length + ' 张照片放大到面前，再比 OK（食指和大拇指捏合）一次挂回', true);
 }
 function resetPhotoZoom(){
   if (photoZoom.sp){ var hs = photoZoom.sp.userData.homeScale; photoZoom.sp.position.copy(photoZoom.sp.userData.home); photoZoom.sp.scale.set(hs,hs,1); photoZoom.sp.material.rotation = 0; }
@@ -2442,15 +2541,15 @@ function hangPendingPhotos(replace){
     clearAllPhotos();
     list.forEach(function(p, i){ hangPhoto(p.img, 'user', i); });
     photoMode = 'user';
-    setStatus('已更换默认照片 🎄 树上现在挂的是你的 ' + list.length + ' 张照片，捏合就能放大看；想换回奶龙点「恢复默认奶龙」', true);
+    setStatus('已更换默认照片 🎄 树上现在挂的是你的 ' + list.length + ' 张照片，比 OK（食指和大拇指捏合）就能放大看；想换回奶龙点「恢复默认奶龙」', true);
   } else {
     var base = photoSprites.length;
     var hadDefault = photoSprites.some(function(sp){ return sp.userData.source === 'default'; });
     list.forEach(function(p, i){ hangPhoto(p.img, 'user', base + i); });
     photoMode = hadDefault ? 'mixed' : 'user';
     setStatus(hadDefault
-      ? '保留默认奶龙 💛 你的 ' + list.length + ' 张照片也挂上树了，共 ' + photoSprites.length + ' 张，捏合依次轮换放大'
-      : '你的照片已挂上树 🎄 共 ' + photoSprites.length + ' 张，捏合依次轮换放大', true);
+      ? '保留默认奶龙 💛 你的 ' + list.length + ' 张照片也挂上树了，共 ' + photoSprites.length + ' 张，比 OK（食指和大拇指捏合）依次轮换放大'
+      : '你的照片已挂上树 🎄 共 ' + photoSprites.length + ' 张，比 OK（食指和大拇指捏合）依次轮换放大', true);
   }
   list.forEach(function(p){ URL.revokeObjectURL(p.url); });
 }
@@ -2504,7 +2603,7 @@ $('btnRestorePhotos').addEventListener('click', function(){
     clearAllPhotos();
     hangDefaultPhotos();
     photoMode = 'default';
-    setStatus('默认奶龙照片挂回树上啦 💛 共 5 张，捏合依次轮换放大', true);
+    setStatus('默认奶龙照片挂回树上啦 💛 共 5 张，比 OK（食指和大拇指捏合）依次轮换放大', true);
   });
 });
 $('btnClearPhotos').addEventListener('click', function(){
@@ -2621,11 +2720,40 @@ function applyLightMode(){
   lightGeo.attributes.color.needsUpdate = true;
 }
 
-/* ---------------- 比心：粒子汇聚成爱心 ----------------
-   heartTarget=1 时动画循环把粒子位置从「树/散开」插值到 heartPos，
+/* ---------------- 比心：粒子汇聚成爱心（正面 + 心跳绽放） ----------------
+   heartTarget=1 时动画循环把粒子位置从「树/散开」插值到爱心目标，
    同时配色换成粉红系；回到 0 时用 applyLightMode 恢复当前灯光配色。
-   heartColorOn 防止每帧重复刷色。 */
+   heartColorOn 防止每帧重复刷色。
+   爱心永远正面朝镜头：目标位置先在屏幕平面（XY）内按心跳缩放、
+   按 heartSway 左右摆动，再逆旋转抵消树身的 rotY——不管此前树
+   转到哪一面、拖动/旋转按钮怎么转，爱心都不会转成侧面或翻面，
+   正面心形轮廓完整可见。移动手只改 heartSway（绕屏幕法线轴
+   摆动，钳制 ±0.5 rad 保证心形始终看得清），停手后缓缓摆回正中。
+   心跳不是匀速呼吸：heartBeat 是「咚-咚」双峰波形（强峰+弱峰+
+   静息），边缘粒子按 heartEdge 权重向外绽开再收回。 */
 var heartFactor = 0, heartTarget = 0, heartColorOn = false;
+var heartSway = 0, heartSwayTarget = 0;          // 正面平面内摆角（绕 Z 轴）
+var heartBeatT = 0, heartBeat = 0;               // 心跳相位（秒）与当前强度 0–1
+var heartSwayCos = 1, heartSwaySin = 0;          // 每帧预计算的三角函数
+var heartFrontCos = 1, heartFrontSin = 0;
+var heartScratch = [0, 0, 0];
+function addHeartSway(d){
+  heartSwayTarget = Math.max(-0.5, Math.min(0.5, heartSwayTarget + d));
+}
+/* 爱心粒子的目标位置（树身局部坐标）：心跳缩放 + 平面摆动在
+   世界 XY 平面内完成，再逆 Y 旋转回局部坐标，抵消 treeGroup
+   的 rotY，渲染出来恒为正面。 */
+function heartLocalTarget(pos, edge, idx, out){
+  var bs = 1 + heartBeat * (0.035 + 0.085 * edge[idx]);   // 边缘绽开幅度大于中心
+  var px = pos[idx*3] * bs;
+  var py = (pos[idx*3+1] - 4.05) * bs;
+  var wx = px * heartSwayCos - py * heartSwaySin;
+  var wy = 4.05 + px * heartSwaySin + py * heartSwayCos;
+  var wz = pos[idx*3+2];
+  out[0] = wx * heartFrontCos - wz * heartFrontSin;
+  out[1] = wy;
+  out[2] = wx * heartFrontSin + wz * heartFrontCos;
+}
 var HEART_SET = [0xff5e8a, 0xff7aa8, 0xff9ec2, 0xe83e6b, 0xffb3cd, 0xff3b6f, 0xff8fab, 0xffc2d4];
 function applyHeartColors(){
   var arr = geo.attributes.color.array;
@@ -2644,6 +2772,7 @@ function applyHeartColors(){
 function setHeartTarget(on){
   heartTarget = on ? 1 : 0;
   if (on && !heartColorOn){ heartColorOn = true; applyHeartColors(); }
+  if (!on){ heartSwayTarget = 0; }   // 散回成树时先摆正，不斜着消失
   if (!on && heartColorOn){ heartColorOn = false; applyLightMode(); }
 }
 
@@ -2973,7 +3102,8 @@ function triggerHalfHeart(){
    Pacifico 卷曲手写体（近似参考图的 Pink Champagne Curly Swirly）
    无背景直接悬浮在画面中央：金色立体字先绕 Y 轴旋转两圈（720°）
    落定，随后金黄色的「★ 666 ★」与一圈金黄星星、黄色小「6」才
-   浮现环绕闪烁，停留数秒淡出；点画面可提前关闭。 */
+   浮现环绕闪烁，最后「哦！你真六！」弹出来收尾，停留数秒淡出；
+   点画面可提前关闭。 */
 var sixName = '', nameShowTimer = 0, namePromptOpen = false;
 var namePromptEl = $('namePrompt'), namePromptInput = $('namePromptInput'), namePromptHint = $('namePromptHint');
 var nameShowEl = $('nameShow'), nameShowWord = $('nameShowWord'), nameOrbitEl = $('nameOrbit');
@@ -3076,27 +3206,41 @@ function animate(){
   if (bloomTarget < 0.35) scatterResetArmed = true;
   heartFactor += (heartTarget - heartFactor) * 0.06;
   if (heartFactor < 0.002 && heartTarget === 0) heartFactor = 0;
-  rotY += (rotTarget - rotY) * 0.09 + spinVel;
-  spinVel *= 0.94;
+  /* 爱心期间旋转一圈的惯性不再作用（爱心恒正面，树身也不必空转） */
+  rotY += (rotTarget - rotY) * 0.09 + (heartTarget === 1 ? 0 : spinVel);
+  spinVel *= heartTarget === 1 ? 0.8 : 0.94;
   treeScale += (scaleTarget - treeScale) * 0.06;
 
   var arr = posAttr.array;
   var wob = Math.sin(t*0.7)*0.05;
   var hf = heartFactor;
-  var heartPulse = hf > 0.01 ? (1 + 0.035*Math.sin(t*3.4)*hf) : 1;   // 爱心成形后轻轻跳动
+  /* 心跳绽放：约 1.02 秒一周期，「咚」（强峰）—「咚」（弱峰）—
+     静息，双高斯峰而不是匀速正弦呼吸；爱心散回成树途中继续跳，
+     完全消失后相位归零，下次成形从静息开始第一下。 */
+  if (heartTarget === 1 || hf > 0.01) heartBeatT += dt; else heartBeatT = 0;
+  var bp = heartBeatT % 1.02;
+  var b1 = (bp - 0.14) / 0.055, b2 = (bp - 0.36) / 0.065;
+  heartBeat = Math.exp(-b1*b1) + 0.55 * Math.exp(-b2*b2);
+  /* 平面摆动：平滑逼近目标角，停手后约 1 秒摆回正中 */
+  heartSway += (heartSwayTarget - heartSway) * 0.12;
+  heartSwayTarget *= Math.pow(0.5, dt);
+  heartSwayCos = Math.cos(heartSway); heartSwaySin = Math.sin(heartSway);
+  heartFrontCos = Math.cos(rotY); heartFrontSin = Math.sin(rotY);
   for (var i=0;i<COUNT;i++){
     var bx = treePos[i*3]   + (scatPos[i*3]   - treePos[i*3])   * bloom;
     var by = treePos[i*3+1] + (scatPos[i*3+1] - treePos[i*3+1]) * bloom + Math.sin(t*1.3 + i)*0.02*(1+bloom*2);
     var bz = treePos[i*3+2] + (scatPos[i*3+2] - treePos[i*3+2]) * bloom;
     if (hf > 0.001){
-      arr[i*3]   = bx + (heartPos[i*3]   * heartPulse - bx) * hf;
-      arr[i*3+1] = by + (heartPos[i*3+1] + (heartPos[i*3+1]-4.05)*(heartPulse-1) - by) * hf;
-      arr[i*3+2] = bz + (heartPos[i*3+2] - bz) * hf;
+      heartLocalTarget(heartPos, heartEdge, i, heartScratch);
+      arr[i*3]   = bx + (heartScratch[0] - bx) * hf;
+      arr[i*3+1] = by + (heartScratch[1] - by) * hf;
+      arr[i*3+2] = bz + (heartScratch[2] - bz) * hf;
     } else {
       arr[i*3] = bx; arr[i*3+1] = by; arr[i*3+2] = bz;
     }
   }
   posAttr.needsUpdate = true;
+  points.material.size = 0.215 * (1 + hf * heartBeat * 0.16);   // 心跳时粒子同步胀大
 
   /* 彩灯层跟随聚拢/散开，并整体呼吸闪烁；比心时同样汇聚成爱心 */
   var lArr = lightGeo.attributes.position.array;
@@ -3105,16 +3249,17 @@ function animate(){
     var lby = lightTree[li2*3+1] + (lightScat[li2*3+1] - lightTree[li2*3+1]) * bloom + Math.sin(t*1.3 + li2)*0.02*(1+bloom*2);
     var lbz = lightTree[li2*3+2] + (lightScat[li2*3+2] - lightTree[li2*3+2]) * bloom;
     if (hf > 0.001){
-      lArr[li2*3]   = lbx + (lightHeart[li2*3]   * heartPulse - lbx) * hf;
-      lArr[li2*3+1] = lby + (lightHeart[li2*3+1] + (lightHeart[li2*3+1]-4.05)*(heartPulse-1) - lby) * hf;
-      lArr[li2*3+2] = lbz + (lightHeart[li2*3+2] - lbz) * hf;
+      heartLocalTarget(lightHeart, lightHeartEdge, li2, heartScratch);
+      lArr[li2*3]   = lbx + (heartScratch[0] - lbx) * hf;
+      lArr[li2*3+1] = lby + (heartScratch[1] - lby) * hf;
+      lArr[li2*3+2] = lbz + (heartScratch[2] - lbz) * hf;
     } else {
       lArr[li2*3] = lbx; lArr[li2*3+1] = lby; lArr[li2*3+2] = lbz;
     }
   }
   lightGeo.attributes.position.needsUpdate = true;
-  lightPoints.material.opacity = 0.78 + 0.22*Math.sin(t*2.6);
-  lightPoints.material.size = 0.25 + 0.04*Math.sin(t*3.1);
+  lightPoints.material.opacity = Math.min(1, 0.78 + 0.22*Math.sin(t*2.6) + hf*heartBeat*0.15);
+  lightPoints.material.size = 0.25 + 0.04*Math.sin(t*3.1) + hf*heartBeat*0.07;
   /* 树的造型装饰随散开/聚拢平滑隐现：张掌时金珠链渐隐、彩球缩小
      溶进粒子星云、树顶星淡出；握拳聚拢时全部随树回来 */
   var decorK = Math.max(0, 1 - bloom * 1.45) * (1 - hf);
@@ -3134,7 +3279,10 @@ function animate(){
   star.material.opacity = Math.max(0, 1 - bloom * 1.3);
   var starK = Math.max(0.1, 1 - bloom * 0.55);
   star.scale.set(starK, starK, starK);
-  halo.material.opacity = 0.13 + 0.04*Math.sin(t*1.4) + hf*0.10;
+  halo.material.opacity = 0.13 + 0.04*Math.sin(t*1.4) + hf*0.10 + hf*heartBeat*0.07;
+  /* 光晕跟爱心一样锁在正面后方：树身转到背面时光晕不跑到爱心前面 */
+  halo.position.x = 2.6 * Math.sin(rotY) * hf;
+  halo.position.z = -2.6 * ((1 - hf) + hf * Math.cos(rotY));
 
   treeGroup.rotation.y = rotY;
   treeGroup.rotation.z = wob * 0.15 * (1 - hf);
@@ -3197,8 +3345,9 @@ function animate(){
   var pushA = cityBase.sA * (1 + 0.014 * Math.sin(t * 0.11 + 1));
   cityGroupB.scale.set(pushB, pushB, 1);
   cityGroupA.scale.set(pushA, pushA, 1);
-  camera.position.x += (mouseNX * 0.55 - camera.position.x) * 0.03;
-  camera.position.y += (3.4 - mouseNY * 0.4 - camera.position.y) * 0.03;
+  /* 爱心成形时相机微漂移收拢，爱心正对镜头居中，不被视角带偏 */
+  camera.position.x += (mouseNX * 0.55 * (1 - hf*0.85) - camera.position.x) * 0.03;
+  camera.position.y += (3.4 - mouseNY * 0.4 * (1 - hf*0.85) - camera.position.y) * 0.03;
   camera.position.z = 13.5 + Math.sin(t * 0.07) * 0.35;
   camera.lookAt(0, 3.2, 0);
   /* 窗光闪烁：逐点呼吸 */
@@ -3234,7 +3383,13 @@ addEventListener('resize', function(){
 /* 鼠标 / 触摸兜底：拖动旋转、滚轮缩放 */
 var dragging = false, lastX = 0;
 renderer.domElement.addEventListener('pointerdown', function(e){ dragging = true; lastX = e.clientX; });
-addEventListener('pointermove', function(e){ if (dragging){ rotTarget += (e.clientX - lastX)*0.012; lastX = e.clientX; } });
+addEventListener('pointermove', function(e){
+  if (!dragging) return;
+  var dragDx = e.clientX - lastX; lastX = e.clientX;
+  /* 爱心期间拖动只让爱心在正面平面内左右摆动，不转成侧面 */
+  if (heartTarget === 1) addHeartSway(-dragDx * 0.004);
+  else rotTarget += dragDx * 0.012;
+});
 addEventListener('pointerup', function(){ dragging = false; });
 renderer.domElement.addEventListener('wheel', function(e){
   scaleTarget = Math.max(0.7, Math.min(1.5, scaleTarget - e.deltaY*0.0008));
@@ -3282,8 +3437,12 @@ if (innerWidth <= 760){
 /* 形态按钮 + 滑杆 */
 $('btnGather').addEventListener('click', function(){ bloomTarget = 0; $('bloomRange').value = 0; });
 $('btnBloom').addEventListener('click', function(){ bloomTarget = 1; $('bloomRange').value = 100; });
-$('btnSpin').addEventListener('click', function(){ spinVel += 0.22; });
-$('btnLight').addEventListener('click', function(){ lightMode++; applyLightMode(); setGesture('☝️ 食指指天', '灯光配色已切换（按钮模拟）', 'point'); setStatus('灯光配色已切换 —— 对着摄像头只伸食指指天、保持约半秒也能换', true); });
+$('btnSpin').addEventListener('click', function(){
+  /* 爱心期间不转树身，改成爱心在正面平面内摆向另一边 */
+  if (heartTarget === 1) heartSwayTarget = heartSwayTarget > 0 ? -0.45 : 0.45;
+  else spinVel += 0.22;
+});
+$('btnLight').addEventListener('click', function(){ lightMode++; applyLightMode(); setGesture('👍 点赞', '灯光配色已切换（按钮模拟）', 'thumb'); setStatus('灯光配色已切换 —— 对着摄像头比大拇指点赞、保持约半秒也能换', true); });
 $('bloomRange').addEventListener('input', function(e){ bloomTarget = e.target.value/100; });
 
 /* 新手势特效的按钮模拟：比心切换粒子爱心（再点一次恢复成树），
@@ -3297,7 +3456,7 @@ $('btnHeart').addEventListener('click', function(){
     setStatus('爱你手势结束，粒子恢复成圣诞树 🎄', true);
   } else {
     setHeartTarget(true);
-    setGesture('🤟 爱你手势', '粒子正汇聚成爱心 · 保持中', 'love');
+    setGesture('🤟 爱你手势', '正面爱心像心跳一样绽放 · 拖动可左右摆动', 'love');
     setStatus('爱你手势（按钮模拟）—— 粒子汇聚成爱心 ❤️ 约 4 秒后自动恢复，也可以再点一次立刻恢复', true);
     heartBtnTimer = setTimeout(function(){
       if (heartTarget === 1 && lastGesture !== 'love'){
@@ -3430,8 +3589,8 @@ function setFingerDots(states){
    新集每个手势的伸直手指组合都独一无二（拇食中无小）：
      ✊ 握拳        ○○○○○  聚拢成树
      🖐️ 张开手掌    ●●●●●  散开 + 左右移动旋转
-     🤏 捏合        拇食指尖相触、其余三指张开  照片旋转放大/挂回
-     ☝️ 食指指天    ○●○○○  换灯光
+     👌 比 OK（食指和大拇指捏合）其余三指自然伸展  查看照片放大/挂回
+     👍 点赞        ●○○○○  大拇指竖起换灯光颜色（与握拳差在拇指明显伸出）
      🤟 爱你手势    ●●○○●  粒子成爱心（保持）
      ✋ 三指竖起    ○●●●○  爱心气球
      🤘 摇滚手势    ○●○○●  名字星光秀
@@ -3485,19 +3644,27 @@ function fingerStates(lm){
 function classifyGesture(lm, st){
   var T = st[0], I = st[1], M = st[2], R = st[3], P = st[4];
   var palm = Math.max(1e-6, lmDist(lm[0], lm[9]));
-  /* 🤏 捏合：拇指食指指尖相触（距 ≤0.30 倍掌长），中/无/小指张开，
-     食指弯向拇指（不伸直）。和张掌差在食指、和三指差在小指、和
-     爱你/摇滚差在中指无名指，互不重叠；指尖距 0.30–0.45 是死区。 */
-  if (M === 1 && R === 1 && P === 1 && I !== 1){
-    if (lmDist(lm[4], lm[8]) / palm <= 0.30) return 'pinch';
+  /* 👌 比 OK（食指和大拇指捏合）查看照片：指尖捏合成圈（指尖距 ≤0.36 倍掌长，
+     按 OK 放宽），食指弯向拇指（不伸直）；其余三指自然伸展即可——
+     至少两根明确伸直、至多一根蜷起，不要求根根笔直、也不要求
+     它们做其他动作。和张掌/三指/爱你/摇滚都差在食指伸直与否，
+     和握拳差在其余三指，互不重叠；指尖距超限是死区不猜。 */
+  var okExt = (M === 1) + (R === 1) + (P === 1);
+  var okCurl = (M === -1) + (R === -1) + (P === -1);
+  if (okExt >= 2 && okCurl <= 1 && I !== 1){
+    if (lmDist(lm[4], lm[8]) / palm <= 0.36) return 'pinch';
     return null;
   }
-  if (I === -1 && M === -1 && R === -1 && P === -1 && T !== 1) return 'fist';
+  /* 👍 点赞换灯光颜色：大拇指明显伸出（T===1 已要求指尖远离掌心
+     ≥0.92 倍掌长且关节伸直）并竖起（指尖高出食指根 0.25 倍掌长），
+     其余四指握拢。与握拳只差拇指：握拳时拇指贴拳面 T!==1，
+     不会误触发换色；拇指半伸（死区）或横着伸都不算，不猜。 */
+  if (I === -1 && M === -1 && R === -1 && P === -1){
+    if (T === 1 && lm[4].y < lm[5].y - 0.25 * palm) return 'thumb';
+    if (T !== 1) return 'fist';
+    return null;
+  }
   if (I === 1 && M === 1 && R === 1 && P === 1 && T !== -1) return 'open';
-  if (T !== 0 && I === 1 && M === -1 && R === -1 && P === -1){
-    if (lm[8].y < lm[5].y - 0.30 * palm) return 'point';   // 食指确实朝上指
-    return null;
-  }
   if (T === 1 && I === 1 && M === -1 && R === -1 && P === 1) return 'love';
   if (T === -1 && I === 1 && M === 1 && R === 1 && P === -1) return 'three';
   if (T === -1 && I === 1 && M === -1 && R === -1 && P === 1) return 'rock';
@@ -3507,9 +3674,9 @@ function classifyGesture(lm, st){
 var GESTURE_INFO = {
   fist:    { name:'✊ 握拳',       hint:'粒子聚拢，圣诞树成型中',                 hold:120, kind:'state' },
   open:    { name:'🖐️ 张开手掌',   hint:'粒子散开绽放 · 左右移动手掌旋转',         hold:120, kind:'state' },
-  pinch:   { name:'🤏 捏合',       hint:'保持住，照片马上放大…',                   hold:400, kind:'fire', done:'照片已放大 · 再捏合一次挂回树上' },
-  point:   { name:'☝️ 食指指天',   hint:'保持住，正在切换灯光…',                   hold:450, kind:'fire', done:'灯光配色已切换 · 松开手势后可再换' },
-  love:    { name:'🤟 爱你手势',   hint:'粒子正汇聚成爱心 · 松开手恢复成树',       hold:350, kind:'state' },
+  pinch:   { name:'👌 比 OK（食指和大拇指捏合）', hint:'保持住，照片马上放大…', hold:400, kind:'fire', done:'照片已放大 · 再比 OK（食指和大拇指捏合）一次挂回树上' },
+  thumb:   { name:'👍 点赞换灯光颜色', hint:'大拇指竖起、其余四指握拢，保持住…',     hold:450, kind:'fire', done:'灯光配色已切换 · 松开手势后可再点赞换' },
+  love:    { name:'🤟 爱你手势',   hint:'正面爱心像心跳一样绽放 · 移动手，爱心左右摆动', hold:350, kind:'state' },
   three:   { name:'✋ 三指竖起',   hint:'保持住，爱心气球马上来…',                 hold:450, kind:'fire', done:'爱心气球悬浮中 · 点任意一个气球有惊喜' },
   rock:    { name:'🤘 摇滚手势',   hint:'保持住，输入框马上来…',                   hold:450, kind:'fire', done:"输入框已弹出 · What's your name?" }
 };
@@ -3551,10 +3718,12 @@ function feedGesture(raw, now){
   } else if (gCand && now - gCandSeen > DROP_GRACE){
     gCand = null; gCandAccum = 0;
   }
-  /* 已确认的持续型手势：离开超过 EXIT_MS 才撤销（迟滞防抖） */
+  /* 已确认的持续型手势：离开超过 EXIT_MS 才撤销（迟滞防抖）；
+     爱心给更长的 900ms——🤟 移动手摆动爱心时手指状态会短暂
+     抖出判定，爱心不能一移动就消失 */
   if (gConfirmed){
     if (raw === gConfirmed) gConfirmedSeen = now;
-    else if (now - gConfirmedSeen > EXIT_MS){
+    else if (now - gConfirmedSeen > (gConfirmed === 'love' ? 900 : EXIT_MS)){
       if (gConfirmed === 'love' && heartFromGesture){ heartFromGesture = false; setHeartTarget(false); }
       gConfirmed = null;
     }
@@ -3597,8 +3766,8 @@ function trainedFxKind(label){
   if (label.indexOf('三指') >= 0 || label.indexOf('半比心') >= 0 || label.indexOf('气球') >= 0) return 'three';
   if (label.indexOf('摇滚') >= 0 || label.indexOf('六六六') >= 0 || label.indexOf('666') >= 0 || label.indexOf('名字') >= 0) return 'rock';
   if (label.indexOf('爱你') >= 0 || label.indexOf('比心') >= 0 || label.indexOf('爱心') >= 0) return 'love';
-  if (label.indexOf('捏合') >= 0 || label.indexOf('照片') >= 0 || label.indexOf('抓取') >= 0) return 'pinch';
-  if (label.indexOf('食指') >= 0 || label.indexOf('剪刀') >= 0 || label.indexOf('比耶') >= 0 || label.indexOf('灯光') >= 0) return 'point';
+  if (label.indexOf('捏合') >= 0 || label.indexOf('照片') >= 0 || label.indexOf('抓取') >= 0 || /ok/i.test(label)) return 'pinch';
+  if (label.indexOf('点赞') >= 0 || label.indexOf('大拇指') >= 0 || label.indexOf('灯光') >= 0) return 'thumb';
   if (label.indexOf('握拳') >= 0 || label.indexOf('拳') >= 0) return 'fist';
   if (label.indexOf('张掌') >= 0 || label.indexOf('手掌') >= 0 || label.indexOf('散开') >= 0) return 'open';
   return null;
@@ -3637,7 +3806,7 @@ function smoothLandmarks(lm){
 
 function fireGesture(key){
   if (key === 'pinch'){ togglePhotoZoom(); }
-  else if (key === 'point'){ lightMode++; applyLightMode(); setStatus('灯光配色已切换 —— 松开手势后，再食指指天保持约半秒换下一种', true); }
+  else if (key === 'thumb'){ lightMode++; applyLightMode(); setStatus('灯光配色已切换 —— 松开手势后，再比大拇指点赞保持约半秒换下一种', true); }
   else if (key === 'three'){ triggerHalfHeart(); }
   else if (key === 'rock'){ trigger666(); }
 }
@@ -3673,6 +3842,9 @@ function onResults(results){
       smoothFx(null);
     }
 
+    /* 爱心已确认期间：移动手只摆动爱心，其他手势不进状态机，
+       免得移动中手指抖动误触发换灯/气球等；松开约 0.9 秒后恢复 */
+    if (gConfirmed === 'love' && raw && raw !== 'love') raw = null;
     var res = feedGesture(raw, now);
     var info = res.key ? GESTURE_INFO[res.key] : null;
 
@@ -3685,20 +3857,31 @@ function onResults(results){
     }
     if (res.phase === 'fired') fireGesture(res.key);
 
-    /* 旋转/缩放：只在张掌确认时跟手（旧版任何姿势都转，是抖动主因之一），
-       角度与位移都加死区和单帧钳制；缩放做平滑跟随，不逐帧跳。 */
+    /* 旋转/缩放：张掌确认时跟手旋转圣诞树（绕 Y 轴）；🤟 爱心
+       确认后移动手，爱心保持正面、只在屏幕平面内左右摆动
+       （绕 Z 轴，addHeartSway 钳制 ±0.5 rad），绝不转成侧面。
+       两者同一套死区+单帧钳制。旧版任何姿势都转是抖动主因
+       之一，所以只认这两个确认态。 */
     var palmSize = lmDist(lm[0], lm[9]);
     var scaleWant = Math.max(0.75, Math.min(1.45, 0.55 + palmSize * 2.6));
     scaleTarget += (scaleWant - scaleTarget) * 0.18;
     var ang = Math.atan2(lm[17].y - lm[5].y, lm[17].x - lm[5].x);
     var hx = lm[9].x;
-    if (gConfirmed === 'open' && prevPalmAngle !== null){
+    if ((gConfirmed === 'open' || gConfirmed === 'love') && prevPalmAngle !== null){
       var dA = ang - prevPalmAngle;
       if (dA > Math.PI) dA -= Math.PI * 2;
       if (dA < -Math.PI) dA += Math.PI * 2;
-      if (Math.abs(dA) > 0.014) rotTarget += Math.max(-0.07, Math.min(0.07, dA)) * 2.4;
       var dX = prevHandX - hx;
-      if (Math.abs(dX) > 0.005) rotTarget += Math.max(-0.05, Math.min(0.05, dX)) * 2.2;
+      if (gConfirmed === 'open'){
+        if (Math.abs(dA) > 0.014) rotTarget += Math.max(-0.07, Math.min(0.07, dA)) * 2.4;
+        if (Math.abs(dX) > 0.005) rotTarget += Math.max(-0.05, Math.min(0.05, dX)) * 2.2;
+      } else {
+        /* 镜像预览下手往右移/顺时针倾，爱心顶端跟着往右摆 */
+        var swayD = 0;
+        if (Math.abs(dA) > 0.014) swayD += Math.max(-0.07, Math.min(0.07, dA)) * 1.5;
+        if (Math.abs(dX) > 0.005) swayD -= Math.max(-0.05, Math.min(0.05, dX)) * 1.6;
+        if (swayD) addHeartSway(swayD);
+      }
     }
     prevPalmAngle = ang; prevHandX = hx;
 
@@ -3719,7 +3902,7 @@ function onResults(results){
       var amb = st.indexOf(0) >= 0;
       setGesture('✋ 没认出这个姿势',
         amb ? '有手指半弯着（黄色小灯）——伸直或蜷紧，做清楚一点' :
-              '试试：✊握拳 🖐️张掌 🤏捏合看照片 ☝️食指指天 🤟拇食小指伸直',
+              '试试：✊握拳 🖐️张掌 👌比 OK（食指和大拇指捏合）查看照片 👍点赞换灯光颜色 🤟正面爱心心跳绽放，移动手左右摆动',
         '', 0);
       lastGesture = 'mid';
     }
@@ -3734,125 +3917,300 @@ function onResults(results){
   camCtx.restore();
 }
 
-var hands = null, camObj = null, camStarted = false, camStarting = false;
-var manualStream = null, manualLoop = false;
+var hands = null, camStarted = false, camStarting = false;
+var camStream = null, camLoopOn = false, camGen = 0;
+var camFirstFrame = false, camHandSeen = false, camSendFails = 0;
+var camFailKind = '';   // 'lib' 时重试按钮改为刷新页面
+var IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
+var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+/* 分步状态条：lib 库就绪 → perm 请求权限 → stream 视频流开 →
+   frame 识别首帧 → hand 检测到手。哪步卡住一眼看清，不再静默失败 */
+var CAM_STEPS = ['lib', 'perm', 'stream', 'frame', 'hand'];
+function setCamStep(step, state){
+  var box = $('camSteps'); if (!box) return;
+  var idx = CAM_STEPS.indexOf(step);
+  Array.prototype.forEach.call(box.children, function(el, i){
+    el.classList.remove('doing', 'done', 'fail');
+    if (state === 'reset') return;
+    if (i < idx) el.classList.add('done');
+    else if (i === idx) el.classList.add(state === 'done' ? 'done' : state);
+  });
+}
+function markHandSeen(){
+  if (camHandSeen) return;
+  camHandSeen = true;
+  setCamStep('hand', 'done');
+}
 
 /* 摄像头打不开时，把原因翻成人话弹出一张醒目提示卡（带重试按钮），
    不再只在面板角落里留一行小字——手机上那行字根本看不见 */
-function showCamToast(msg){
+function showCamToast(title, msg){
   var t = $('camToast'); if (!t) return;
+  if ($('camToastTitle')) $('camToastTitle').textContent = title;
   $('camToastText').textContent = msg;
+  $('btnCamRetry').textContent = camFailKind === 'lib' ? '🔄 刷新页面重试' : '🔄 重试摄像头';
   t.classList.add('show');
 }
 function hideCamToast(){ var t = $('camToast'); if (t) t.classList.remove('show'); }
-function camErrorMessage(err){
+function camErrorInfo(err){
   var name = err && err.name ? String(err.name) : '';
-  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError')
-    return '摄像头权限被拒绝了。请点浏览器地址栏旁的「🔒 / 权限」图标，把摄像头设为「允许」，再点下面的「重试摄像头」；iPhone 还要确认「设置 → Safari → 摄像头」没有被关掉。';
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError')
-    return '没有找到可用的摄像头。可以先点「不用摄像头」，用按钮和滑杆一样能玩。';
-  if (name === 'NotReadableError' || name === 'TrackStartError')
-    return '摄像头正被别的 App 占用（相机、微信视频等），先把它们关掉，再点「重试摄像头」。';
-  return '摄像头没打开' + (name ? '（' + name + '）' : '') + '。请确认是用 Safari / Chrome 打开的页面、并允许了摄像头权限，再点「重试摄像头」；也可以先点「不用摄像头」玩。';
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError'){
+    if (IS_WECHAT) return { title: '📷 微信里开不了摄像头', msg: '微信内置浏览器拦住了摄像头权限。点右上角「···」→「在浏览器打开」（Safari / Chrome），再点「开启摄像头识别」并允许权限。也可以先点「不用摄像头」玩。' };
+    if (IS_MOBILE) return { title: '📷 摄像头权限被拒绝', msg: '请允许摄像头权限后重试：iPhone 到「设置 → Safari → 摄像头」选「允许」，或点地址栏左侧的「aA / 🔒」把摄像头打开；安卓 Chrome 点地址栏的「🔒 → 权限 → 摄像头」选允许。改好后点「重试摄像头」。' };
+    return { title: '📷 摄像头权限被拒绝', msg: '电脑上请这样开：① 用 Edge / Chrome 打开本页；② 点地址栏左侧的摄像头/锁图标，把「摄像头」设为允许；③ Windows 还要确认「设置 → 隐私和安全性 → 摄像头」里「允许桌面应用访问摄像头」是打开的。改好后点「重试摄像头」。' };
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError')
+    return { title: '📷 没找到摄像头', msg: IS_MOBILE
+      ? '这台设备上没有找到可用的前置摄像头。可以先点「不用摄像头」，用按钮和滑杆一样能玩。'
+      : '没有找到可用的摄像头：台式机请确认摄像头已插好并被系统识别，笔记本确认没有被物理遮挡开关关掉。可以先点「不用摄像头」，用按钮和滑杆一样能玩。' };
+  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError')
+    return { title: '📷 摄像头被占用', msg: IS_MOBILE
+      ? '摄像头正被别的 App 占用（相机、微信视频等），先把它们关掉，再点「重试摄像头」。'
+      : '摄像头正被别的程序占用。先关掉微信 / QQ 视频、腾讯会议 / 钉钉 / Zoom 等正在用摄像头的程序，再点「重试摄像头」；还不行就重启浏览器。' };
+  return { title: '📷 摄像头没打开', msg: '摄像头没打开' + (name ? '（' + name + '）' : '') + '。' + (IS_MOBILE
+    ? '请确认是用 Safari / Chrome 打开的页面、并允许了摄像头权限，再点「重试摄像头」；也可以先点「不用摄像头」玩。'
+    : '请用 Edge / Chrome 打开本页并允许摄像头权限（地址栏左侧图标），关掉占用摄像头的微信 / QQ / 会议软件，再点「重试摄像头」；也可以先点「不用摄像头」玩。') };
 }
-function camFail(err){
+function stopCamStream(){
+  camLoopOn = false;
+  if (camStream){
+    camStream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} });
+    camStream = null;
+  }
+  try { video.pause(); } catch(e){}
+  video.srcObject = null;
+}
+function camFail(err, step){
   camStarted = false; camStarting = false;
-  var msg = camErrorMessage(err);
-  setStatus('摄像头开启失败 —— ' + msg, false);
-  showCamToast(msg);
+  stopCamStream();
+  if (step) setCamStep(step, 'fail');
+  var info = (err && err.__camInfo) ? err.__camInfo : camErrorInfo(err);
+  setStatus(info.title.replace(/^📷\s*/, '') + ' —— ' + info.msg, false);
+  showCamToast(info.title, info.msg);
   $('btnCam').textContent = '📷 开启摄像头识别';
   $('btnCam').classList.remove('on');
-  setGesture('摄像头未开启', '看上方提示重试，或用左侧按钮游玩', '');
+  $('btnCam').disabled = false;
+  setGesture('摄像头未开启', '看上方提示重试，或用左侧按钮游玩', '', 0);
 }
+function camInfoError(title, msg, kind){
+  var e = new Error(title);
+  e.__camInfo = { title: title, msg: msg };
+  if (kind) camFailKind = kind;
+  return e;
+}
+/* 只在识别模型真的跑出第一帧结果后才宣布「识别中」，
+   拿到视频流不算数——模型失败不能被一句「识别中」盖住 */
 function camOk(){
   camStarted = true; camStarting = false;
   hideCamToast();
+  setCamStep('frame', 'done');
   setStatus('摄像头已开启，手势识别中 —— 画面只在本机处理', true);
-  setGesture('把手伸到镜头前', '握拳 / 张掌 / 捏合看照片 / 食指指天试试', '', 0);
-  $('btnCam').textContent = '📷 摄像头识别中';
+  setGesture('把手伸到镜头前', '握拳 / 张掌 / 比 OK（食指和大拇指捏合）查看照片 / 点赞换灯光颜色试试', '', 0);
+  $('btnCam').textContent = '📷 识别中 · 点此关闭';
   $('btnCam').classList.add('on');
+  $('btnCam').disabled = false;
+}
+function stopCamera(){
+  camGen++;
+  camStarted = false; camStarting = false;
+  camFirstFrame = false; camHandSeen = false;
+  stopCamStream();
+  setCamStep('lib', 'reset');
+  $('btnCam').textContent = '📷 开启摄像头识别';
+  $('btnCam').classList.remove('on');
+  setStatus('摄像头已关闭。点「开启摄像头识别」可重新打开', true);
+  setGesture('摄像头已关闭', '拖动旋转 · 左侧按钮控制形态', '', 0);
 }
 function ensureHands(){
-  if (hands) return;
-  hands = new window.Hands({ locateFile: function(file){ return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + file; } });
+  if (hands) return hands;
+  hands = new window.Hands({ locateFile: function(file){ return 'assets/lib/mediapipe/hands/' + file; } });
   hands.setOptions({ maxNumHands:1, modelComplexity:1, minDetectionConfidence:0.6, minTrackingConfidence:0.6 });
-  hands.onResults(onResults);
+  hands.onResults(function(results){
+    if (results && results.multiHandLandmarks && results.multiHandLandmarks.length) markHandSeen();
+    if (!camFirstFrame && (camStarting || camStarted)){
+      camFirstFrame = true;
+      camOk();
+    }
+    onResults(results);
+  });
+  return hands;
 }
-/* 方式二：自己调 getUserMedia（明确要前置摄像头）再逐帧送检。
-   MediaPipe 的 Camera 工具在手机 Safari / 部分安卓浏览器上经常
-   卡住或直接失败，这条路更稳，所以方式一失败或超时就自动落到这里 */
-function startManualStream(){
-  return navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
-  }).then(function(stream){
-    manualStream = stream;
-    video.srcObject = stream;
-    var p = video.play(); if (p && p.catch) p.catch(function(){});
-    manualLoop = true;
-    var sending = false;
-    (function pump(){
-      if (!manualLoop) return;
-      requestAnimationFrame(pump);
-      if (sending || video.readyState < 2 || !hands) return;
-      sending = true;
-      hands.send({ image: video }).then(function(){ sending = false; }, function(){ sending = false; });
-    })();
-    camOk();
+/* 请求视频流：前置摄像头优先；约束不满足时逐级放宽重试。
+   权限被拒/被占用不重试，避免连环弹窗。只由点击手势同步调用。 */
+function requestStream(){
+  var tries = [
+    { audio: false, video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } },
+    { audio: false, video: { facingMode: 'user' } },
+    { audio: false, video: true }
+  ];
+  function attempt(i){
+    return navigator.mediaDevices.getUserMedia(tries[i]).catch(function(err){
+      var n = err && err.name;
+      if ((n === 'OverconstrainedError' || n === 'NotFoundError') && i < tries.length - 1) return attempt(i + 1);
+      throw err;
+    });
+  }
+  return attempt(0);
+}
+function waitVideoReady(gen){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if (done) return; done = true;
+      reject(camInfoError('📷 摄像头画面没出来', IS_MOBILE
+        ? '摄像头已授权但画面一直没出来。关掉占用摄像头的 App，点「重试摄像头」；微信里打开的请改用 Safari / Chrome。'
+        : '摄像头已授权但画面一直没出来。关掉占用摄像头的微信 / QQ / 会议软件，点「重试摄像头」；还不行换 Edge / Chrome 再试。'));
+    }, 8000);
+    function check(){
+      if (done) return;
+      if (gen !== camGen){ done = true; clearTimeout(timer); reject(new Error('cancelled')); return; }
+      if (video.readyState >= 2 && video.videoWidth > 0){ done = true; clearTimeout(timer); resolve(); return; }
+      setTimeout(check, 120);
+    }
+    check();
   });
 }
 function startCamera(){
-  if (camStarted || camStarting) return;
+  if (camStarted){ stopCamera(); return; }
+  if (camStarting) return;
+  camFailKind = '';
+  /* ① 库就绪自检：缺库直接明示，不装死 */
   if (!window.Hands){
-    var m0 = '手势识别库没加载出来（多半是网络问题）。刷新页面再试，或先点「不用摄像头」玩。';
-    setStatus(m0, false); showCamToast(m0);
+    window.__earlyStreamPromise = null;
+    setCamStep('lib', 'fail');
+    camFail(camInfoError('🧩 手势识别库没加载', '本地手势识别库（hands.js）没加载出来，摄像头按钮没法工作。点「刷新页面重试」重新加载；还不行就换 Edge / Chrome / Safari 打开。也可以先点「不用摄像头」玩。', 'lib'), 'lib');
+    return;
+  }
+  setCamStep('lib', 'done');
+  if (window.isSecureContext === false){
+    window.__earlyStreamPromise = null;
+    camFail(camInfoError('🔒 不是安全连接', '当前页面不是 HTTPS 安全连接，浏览器不允许开摄像头。请用 https 链接打开本页再试，或先点「不用摄像头」玩。'), 'perm');
     return;
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    var m1 = '当前打开方式不支持摄像头：如果你是在微信或某个 App 里面打开的，请点右上角「···」选「在浏览器打开」（Safari / Chrome），再回来开摄像头。也可以先点「不用摄像头」玩。';
-    setStatus(m1, false); showCamToast(m1);
-    return;
-  }
-  if (window.isSecureContext === false){
-    var m2 = '当前页面不是安全连接（HTTPS），浏览器不允许开摄像头。请用 https 链接打开本页再试，或先点「不用摄像头」玩。';
-    setStatus(m2, false); showCamToast(m2);
+    window.__earlyStreamPromise = null;
+    camFail(camInfoError('📷 当前打开方式不支持摄像头', IS_WECHAT
+      ? '微信内置浏览器不支持调用摄像头。点右上角「···」→「在浏览器打开」（Safari / Chrome），再回来开摄像头。也可以先点「不用摄像头」玩。'
+      : '这个浏览器/打开方式不支持摄像头。电脑请用 Edge / Chrome，手机请用 Safari / Chrome 打开本页；如果是在某个 App 里打开的，先换到浏览器。也可以先点「不用摄像头」玩。'), 'perm');
     return;
   }
   camStarting = true;
-  setStatus('正在开启摄像头…弹出提示时请点「允许」', true);
-  try { ensureHands(); } catch(e){ camFail(e); return; }
-  /* 方式一：MediaPipe Camera 工具（桌面端一直用它，加上前置摄像头约束） */
-  if (window.Camera){
-    var settled = false;
-    try {
-      camObj = new window.Camera(video, {
-        onFrame: function(){ return hands.send({ image: video }); },
-        width: 640, height: 480, facingMode: 'user'
-      });
-      var timer = setTimeout(function(){
-        if (settled) return; settled = true;
-        try { if (camObj && camObj.stop) camObj.stop(); } catch(e){}
-        startManualStream().catch(function(err){ camFail(err); });
-      }, 9000);
-      camObj.start().then(function(){
-        if (!settled){ settled = true; clearTimeout(timer); camOk(); }
-      }, function(err){
-        if (!settled){
-          settled = true; clearTimeout(timer);
-          startManualStream().catch(function(){ camFail(err); });
+  camFirstFrame = false; camHandSeen = false; camSendFails = 0;
+  var gen = ++camGen;
+  hideCamToast();
+  setCamStep('perm', 'doing');
+  $('btnCam').textContent = '📷 正在开启…';
+  $('btnCam').disabled = true;
+  setStatus('② 正在请求摄像头权限…弹出提示时请点「允许」', true);
+  setGesture('等待摄像头权限', '弹出提示时点「允许」', '', 0);
+  /* ② 就在点击手势里同步调用 getUserMedia（手机/微信要求手势触发），
+     不先 await 任何东西；只请求一次，不做超时二次请求防双弹窗 */
+  var streamPromise;
+  try {
+    /* 早期接线已在点击手势里请求过就直接接管那条流，不重复弹窗 */
+    if (window.__earlyStreamPromise){
+      streamPromise = window.__earlyStreamPromise;
+      window.__earlyStreamPromise = null;
+    } else {
+      streamPromise = requestStream();
+    }
+  }
+  catch(e){ camFail(e, 'perm'); return; }
+  streamPromise.then(function(stream){
+    if (gen !== camGen){ stream.getTracks().forEach(function(tr){ tr.stop(); }); return null; }
+    camStream = stream;
+    setCamStep('stream', 'doing');
+    setStatus('③ 摄像头已授权，正在打开预览…', true);
+    /* iOS/微信：muted 与 playsInline 必须落到 DOM 属性上才生效 */
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.srcObject = stream;
+    var track = stream.getVideoTracks && stream.getVideoTracks()[0];
+    if (track) track.addEventListener('ended', function(){
+      if (gen === camGen && (camStarted || camStarting))
+        camFail(camInfoError('📷 摄像头断开了', '摄像头信号中断了（被别的程序抢走或设备拔掉）。关掉占用摄像头的程序后点「重试摄像头」。'), 'stream');
+    });
+    var playPromise = video.play();
+    if (playPromise && playPromise.catch) playPromise.catch(function(){ /* readyState 轮询兜底判定 */ });
+    return waitVideoReady(gen);
+  }).then(function(){
+    if (gen !== camGen) return null;
+    setCamStep('frame', 'doing');
+    setStatus('③ 预览已打开 · ④ 正在加载手势识别模型（本地文件，首次稍等几秒）…', true);
+    setGesture('预览已打开', '正在加载手势识别模型…', '', 0);
+    var h;
+    try { h = ensureHands(); }
+    catch(e){ hands = null; throw camInfoError('🧩 手势模型启动失败', '手势识别模型没启动起来。点「重试摄像头」再试一次；还不行刷新页面，或先点「不用摄像头」玩。'); }
+    var initPromise = (h.initialize ? h.initialize() : Promise.resolve());
+    return Promise.race([
+      initPromise,
+      new Promise(function(_, reject){
+        setTimeout(function(){ reject(camInfoError('🧩 手势模型加载超时', '手势识别模型加载太久没完成（本地模型文件没读出来）。点「重试摄像头」再试；还不行刷新页面，或先点「不用摄像头」玩。')); }, 30000);
+      })
+    ]).catch(function(e){
+      hands = null;
+      if (e && e.__camInfo) throw e;
+      throw camInfoError('🧩 手势模型加载失败', '摄像头预览正常，但手势模型没加载起来' + (e && e.message ? '（' + String(e.message).slice(0, 80) + '）' : '') + '。点「重试摄像头」再试一次；还不行刷新页面，或先点「不用摄像头」玩。');
+    });
+  }).then(function(){
+    if (gen !== camGen) return;
+    setStatus('④ 模型已就绪，正在等识别首帧…把手伸到镜头前', true);
+    camLoopOn = true;
+    var sending = false;
+    var firstFrameTimer = setTimeout(function(){
+      if (gen === camGen && !camFirstFrame && camStarting){
+        hands = null;
+        camFail(camInfoError('🧩 识别首帧没出来', '摄像头预览正常，但手势模型一直没跑出结果。点「重试摄像头」再试一次；还不行刷新页面，或先点「不用摄像头」玩。'), 'frame');
+      }
+    }, 15000);
+    (function pump(){
+      if (!camLoopOn || gen !== camGen) return;
+      requestAnimationFrame(pump);
+      if (sending || !hands || video.readyState < 2 || !video.videoWidth) return;
+      sending = true;
+      hands.send({ image: video }).then(function(){
+        sending = false; camSendFails = 0;
+        if (camFirstFrame) clearTimeout(firstFrameTimer);
+      }, function(){
+        sending = false;
+        camSendFails++;
+        if (camSendFails >= 5 && gen === camGen){
+          clearTimeout(firstFrameTimer);
+          hands = null;
+          camFail(camInfoError('🧩 手势识别中断', '手势模型连续处理失败，识别已停。点「重试摄像头」重新启动；还不行刷新页面，或先点「不用摄像头」玩。'), 'frame');
         }
       });
-      return;
-    } catch(e){ /* 落到方式二 */ }
-  }
-  startManualStream().catch(function(err){ camFail(err); });
+    })();
+  }).catch(function(err){
+    if (gen !== camGen) return;
+    if (err && err.message === 'cancelled') return;
+    var step = camStream ? (camFirstFrame ? 'frame' : 'stream') : 'perm';
+    if (err && err.__camInfo && /模型|首帧|识别/.test(err.__camInfo.title)) step = 'frame';
+    camFail(err, step);
+  });
 }
+window.__camWired = true;
 $('btnCam').addEventListener('click', startCamera);
-$('btnCamRetry').addEventListener('click', function(){ hideCamToast(); startCamera(); });
+$('btnCamRetry').addEventListener('click', function(){
+  hideCamToast();
+  if (camFailKind === 'lib'){ location.reload(); return; }
+  startCamera();
+});
 $('btnCamSkip').addEventListener('click', function(){
   hideCamToast();
+  if (camStarting || camStarted) stopCamera();
   setStatus('无摄像头模式：拖动旋转 · 左侧按钮和滑杆控制形态', true);
-  setGesture('无摄像头模式', '拖动旋转 · 左侧按钮控制形态', '');
+  setGesture('无摄像头模式', '拖动旋转 · 左侧按钮控制形态', '', 0);
+});
+/* 切后台回来 iOS 会暂停视频，回到前台自动续播 */
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && camStarted && video.srcObject){
+    var p = video.play(); if (p && p.catch) p.catch(function(){});
+  }
 });
 
 /* ---------------- 手势训练（简化版） ---------------- */
@@ -3887,9 +4245,24 @@ $('btnEnterMouse').addEventListener('click', function(){
   setStatus('鼠标模式：拖动旋转 · 滚轮缩放 · 滑杆控制散开', true);
   setGesture('鼠标模式', '拖动旋转 · 滚轮缩放 · 左侧按钮控制形态', '');
 });
+/* 场景构建期间用户已点了入口按钮：接管早期请求，流程照常走完 */
+if (window.__earlyIntent === 'cam'){
+  window.__earlyIntent = '';
+  startCamera(); startMusic();
+} else if (window.__earlyIntent === 'mouse'){
+  window.__earlyIntent = '';
+  startMusic();
+  setStatus('鼠标模式：拖动旋转 · 滚轮缩放 · 滑杆控制散开', true);
+  setGesture('鼠标模式', '拖动旋转 · 滚轮缩放 · 左侧按钮控制形态', '');
+}
 })();
+
+}; if (window.requestIdleCallback) requestIdleCallback(__run, { timeout: 400 }); else setTimeout(__run, 50); })();
 </script>
 <script>
+/* 推迟到 DOMContentLoaded 之后空闲时执行：场景构建较重，
+   先让启动卡渲染出来、页面先可交互，脚本间顺序保持不变 */
+(function(){ var __run = function(){
 /* ============================================================
    圣诞老人飞行组（sata6 按参考图重绘）：红金华丽雪橇 + 白胡子
    老人驾车 + 两只棕色驯鹿（大鹿角、白胸颈、发光灯串项圈、红
@@ -4064,9 +4437,8 @@ var GIFT_STYLES = [
   { bg:'#efe3c6', rib:'#e8c268', bow:'#e8c268', stripes:true }
 ];
 var BOW_SVG = '<svg class="bow" viewBox="0 0 48 30" aria-hidden="true"><path d="M23 14 C13 2 2 3 3 11 C4 19 14 19 23 15 Z" fill="currentColor"/><path d="M25 14 C35 2 46 3 45 11 C44 19 34 19 25 15 Z" fill="currentColor"/><path d="M20 16 L15 28 L20 25 L24 29 L28 16 Z" fill="currentColor" opacity=".8"/><path d="M8 8 C11 5 16 5 19 8" stroke="rgba(255,255,255,.5)" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="20" y="9" width="8" height="10" rx="3.5" fill="currentColor"/></svg>';
-/* 落点 = 屏幕最下方的积雪表面：积雪层现在固定在画面底部一条，
-   雪面就在屏幕最下面，礼盒底面始终贴着雪面落在最下方，
-   不陷进雪里、也不悬空、更不会停在画面中段挡树。
+/* 落点 = 树下雪地的积雪表面（__snowSurfaceY 逐帧给出真实雪面）：
+   礼盒底面贴着雪面落在树下，不陷进雪里、不悬空、不停在树冠里。
    雪面暂时不可用时退回贴近底边的位置。 */
 function groundBase(x){
   if (typeof window.__snowSurfaceY === 'function'){
@@ -4075,45 +4447,52 @@ function groundBase(x){
   }
   return innerHeight - 58;
 }
+/* 地板只认真实支撑：雪面，或正下方已落地的礼盒顶面。
+   不再有人工堆高封顶地板——旧版封顶会让礼盒停在半空没有支撑；
+   堆高靠 findDispersedX 横向找空位控制，摞不上去就铺开在雪地上。 */
 function floorFor(x, w, self){
-  var base = groundBase(x + w / 2);
-  var floor = base;
+  var floor = groundBase(x + w / 2);
   for (var i = 0; i < gifts.length; i++){
     var g = gifts[i];
     if (!g.landed || g === self) continue;
     /* 传了 self 时只认真正垫在它下面的礼盒，同层的邻居不算支撑 */
     if (self && g.y < self.y + self.h - 10) continue;
-    /* 手机端：支撑只认落在下半屏里的礼盒，礼盒摞再高也只留在
-       屏幕下方二分之一，不往上爬挡圣诞树 */
-    if (innerWidth <= 760 && g.y < innerHeight * 0.5) continue;
     if (x < g.x + g.w - 6 && x + w > g.x + 6) floor = Math.min(floor, g.y + 4);
   }
-  /* 堆高封顶：整摞最多高出雪面约 4 层礼盒，铺满了就横向散开，
-     永远只待在屏幕最下方的雪地区域里 */
-  return Math.max(floor, base - 208);
+  return floor;
 }
 /* 某落点的堆高：地面（积雪面）到该处堆顶的距离，0 = 完全空位 */
 function stackHeightAt(x, w, self){
   return groundBase(x + w / 2) - floorFor(x, w, self);
 }
-/* 优先落到空位：当前落点已经堆高时，在左右约 6 个身位内找堆得
-   最矮的候选点（同高选最近的）；只有明显更空（矮 6px 以上）才挪，
-   实在没空位才留在原地叠。落点因此铺满树下地面，而不是一柱叠高。 */
+/* 礼盒落区 = 树下雪地：画面中央约八成宽（桌面封顶 ±580px），
+   礼盒最终都堆在树下，不散到画面边缘和树冠里。 */
+function giftZone(w){
+  var half = Math.min(innerWidth * 0.40, 580);
+  return {
+    lo: Math.max(2, innerWidth / 2 - half),
+    hi: Math.min(innerWidth - w - 2, innerWidth / 2 + half - w)
+  };
+}
+/* 优先落到雪地空位：落点在落区外、或已经堆到两层以上时，
+   在整个树下落区内找堆得最矮的候选点（同高选最近的），
+   礼盒因此先在雪地上铺开一层、再叠第二层，不一柱叠进树冠。 */
 function findDispersedX(x, w, self){
+  var zone = giftZone(w);
   var cur = stackHeightAt(x, w, self);
-  if (cur < 8) return x;
-  var bestX = x, bestH = cur, bestD = 1e9;
-  var steps = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
-  for (var si = 0; si < steps.length; si++){
-    var cand = x + steps[si] * w * 0.92;
-    cand = Math.max(2, Math.min(innerWidth - w - 2, cand));
-    var h = stackHeightAt(cand, w, self);
-    var d = Math.abs(cand - x);
-    if (h < bestH - 1 || (Math.abs(h - bestH) <= 1 && d < bestD && h < cur)){
-      if (h < bestH || Math.abs(h - bestH) <= 1){ bestX = cand; bestH = h; bestD = d; }
+  var outside = x < zone.lo - 1 || x > zone.hi + 1;
+  if (!outside && cur <= 56) return x;
+  var bestX = Math.max(zone.lo, Math.min(zone.hi, x));
+  var bestH = stackHeightAt(bestX, w, self), bestD = Math.abs(bestX - x);
+  for (var cand = zone.lo; cand <= zone.hi + 1; cand += w * 0.92){
+    var cx = Math.min(cand, zone.hi);
+    var h = stackHeightAt(cx, w, self);
+    var d = Math.abs(cx - x);
+    if (h < bestH - 1 || (Math.abs(h - bestH) <= 1 && d < bestD)){
+      bestX = cx; bestH = h; bestD = d;
     }
   }
-  return (cur - bestH >= 6) ? bestX : x;
+  return (outside || cur - bestH >= 6) ? bestX : x;
 }
 /* 找到正下方支撑这个礼盒的那一个（用于落稳时对齐、堆出塔形） */
 function supportFor(x, w){
@@ -4143,13 +4522,16 @@ function updateTowerStar(){
   towerStar.classList.add('show');
 }
 function spawnGift(x, y, vx, vy){
-  if (gifts.length >= MAX_GIFTS){
+  /* 手机落区窄，礼盒更小、上限更少，雪地上铺得开不叠高 */
+  var maxGifts = innerWidth <= 760 ? 16 : MAX_GIFTS;
+  if (gifts.length >= maxGifts){
     var old = null;
     for (var i = 0; i < gifts.length; i++){ if (gifts[i].landed){ old = gifts[i]; gifts.splice(i, 1); break; } }
     if (old && old.el.parentNode) old.el.parentNode.removeChild(old.el);
-    if (gifts.length >= MAX_GIFTS) return;
+    if (gifts.length >= maxGifts) return;
   }
-  var size = 36 + Math.round(Math.random() * 20);
+  var size = innerWidth <= 760 ? 30 + Math.round(Math.random() * 14)
+                               : 36 + Math.round(Math.random() * 20);
   var el = document.createElement('div');
   el.className = 'giftbox';
   el.style.width = size + 'px'; el.style.height = size + 'px';
@@ -4178,14 +4560,14 @@ function tossGifts(n, spread){
     (function(k){
       setTimeout(function(){
         /* 扇形抛撒：同一批礼盒按序号分到从左到右的不同方向扇区，
-           每只再加随机扰动——水平初速度最高约 ±460（旧版只有 ±150），
-           出手点也沿扇区横向错开，落点因此铺满树下整片地面，
-           而不是都从老人正下方一个点直直掉下去叠成一柱。 */
+           每只再加随机扰动，出手点也沿扇区横向错开，落点铺满
+           树下雪地；初速度收敛些，礼盒不被抛进树冠满天飞，
+           弧线低一点、很快落到雪地上停住。 */
         var sector = n > 1 ? (k / (n - 1)) * 2 - 1 : (Math.random() * 2 - 1);   // -1..1
-        var vx = (sector * (250 + Math.random() * 150) + (Math.random() * 170 - 85)) * dirSpread;
+        var vx = (sector * (175 + Math.random() * 110) + (Math.random() * 120 - 60)) * dirSpread;
         spawnGift(sp.x + sector * 52 + (Math.random() * 22 - 11), sp.y + (Math.random() * 10 - 5),
                   vx,
-                  -(215 + Math.random() * 215));
+                  -(90 + Math.random() * 115));
       }, k * 90);
     })(i);
   }
@@ -4335,20 +4717,20 @@ function loop(now){
     var floor = floorFor(g.x, g.w) - g.h;
     if (g.y >= floor){
       g.y = floor;
-      if (g.vy > 170){
-        g.vy = -g.vy * 0.32; g.vr *= 0.4;
-        /* 弹跳时再随机横向踢一脚，落点继续散开，不回原地叠 */
-        g.vx = g.vx * 0.55 + (Math.random() * 150 - 75);
+      if (g.vy > 300){
+        /* 落雪只轻轻弹一下就停住，不再高高弹回空中/树冠 */
+        g.vy = -g.vy * 0.20; g.vr *= 0.4;
+        g.vx = g.vx * 0.45 + (Math.random() * 70 - 35);
       }
       else {
-        /* 落稳前先找空位：正落在一摞礼盒上、且附近有明显更空的
-           位置时，不在这里叠高——顺着堆面滑向空位、再自然落下
-           去（本帧不落稳，带着朝空位的速度继续掉），地面铺满了
-           才留在原地往上叠 */
+        /* 落稳前先找空位：落在落区外或堆到两层以上、且树下雪地
+           有更空的位置时，不在这里叠高——贴着堆面/雪面滑向空位
+           再自然落下去，雪地铺满了才留在原地往上叠 */
         var dispX = findDispersedX(g.x, g.w, null);
-        if (dispX !== g.x){
-          g.vx = (dispX - g.x) * 2.2;
-          g.x += (dispX - g.x) * 0.35;
+        if (Math.abs(dispX - g.x) > 2){
+          var slide = Math.max(-16, Math.min(16, dispX - g.x));
+          g.vx = slide * 3;
+          g.x += slide;
           g.vy = Math.min(g.vy, 30);
           g.y -= 2;
           paintGift(g);
@@ -4368,15 +4750,21 @@ function loop(now){
     }
     paintGift(g);
   }
-  /* 积雪变厚时，把已落地的礼盒自下而上逐个托上雪面：
-     最底层贴雪面，上层贴着下层，整摞一起随雪面升高 */
+  /* 已落地礼盒逐帧对齐真实支撑，自下而上处理：
+     积雪变厚时整摞被托上雪面；支撑被开走/移除、雪面下降或
+     窗口缩放后，下方没了支撑的礼盒重新掉回雪地，不悬在空中。 */
   var landedList = [];
   for (var li3 = 0; li3 < gifts.length; li3++) if (gifts[li3].landed && !gifts[li3].opening) landedList.push(gifts[li3]);
   landedList.sort(function(a, b){ return (b.y + b.h) - (a.y + a.h); });
   for (var lk = 0; lk < landedList.length; lk++){
     var lg = landedList[lk];
+    lg.x = Math.max(2, Math.min(innerWidth - lg.w - 2, lg.x));
     var lfl = floorFor(lg.x, lg.w, lg) - lg.h;
     if (lg.y > lfl + 0.5){ lg.y = lfl; paintGift(lg); }
+    else if (lg.y < lfl - 2){
+      lg.landed = false; lg.vx = 0; lg.vy = 0; lg.vr = 0;
+      lg.el.classList.remove('landed');
+    }
   }
   updateTowerStar();
 }
@@ -4405,8 +4793,13 @@ setInterval(function(){
   prevBloomVal = v;
 }, 350);
 })();
+
+}; if (window.requestIdleCallback) requestIdleCallback(__run, { timeout: 400 }); else setTimeout(__run, 50); })();
 </script>
 <script>
+/* 推迟到 DOMContentLoaded 之后空闲时执行：场景构建较重，
+   先让启动卡渲染出来、页面先可交互，脚本间顺序保持不变 */
+(function(){ var __run = function(){
 /* ============================================================
    积雪堆雪人：冰晶雪花持续飘落 → 树下地面慢慢积雪 → 积雪凝成
    白雪球 → 点雪球在 Three.js 里按参考图堆出立体雪人（三层雪球
@@ -4430,15 +4823,23 @@ function say(html){
 /* ---------------- 2D 积雪层：冰晶飘落 + 地面积雪 ---------------- */
 var W = 0, H = 0, DPR = 1;
 function resize(){
+  var prevH = H;
   DPR = Math.min(window.devicePixelRatio || 1, 1.5);
   W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  /* 窗口高度变化时雪厚按比例跟随，雪地占画面比例不被挤没 */
+  if (prevH > 0 && typeof snowDepth === 'number'){
+    snowDepth = Math.max(64, snowDepth * H / prevH);
+  }
 }
 addEventListener('resize', resize); resize();
 
-var MAX_DEPTH = 140;                     // 积雪上限（px），每帧按屏幕收紧在底部一条内
-var snowDepth = 86;                      // 积雪厚度（px）：sata5 按反馈堆高——一进页面就是一层厚雪，之后随时间慢慢再变厚
+/* 雪地要看得见：初始雪厚约占画面高 17.5%，雪面与树根衔接，
+   底部一整片雪地承接礼盒/雪人；之后慢慢积到约 21.5% 封顶，
+   且不超过树根投影（rootCapPx），不埋树干、不挤出画面。 */
+var MAX_DEPTH = Math.round(Math.max(120, Math.min(240, innerHeight * 0.215)));
+var snowDepth = Math.round(Math.max(100, Math.min(200, innerHeight * 0.175)));
 var flakes = [];
 var NCRY = reduced ? 10 : 26, NDOT = reduced ? 30 : 85;
 function newFlake(top){
@@ -4460,9 +4861,9 @@ for (var fi = 0; fi < NCRY + NDOT; fi++) flakes.push(newFlake(false));
    小雪丘（高斯峰），雪面整体堆得更高；峰值封在 snowDepth + 10，
    不越过积雪上限，礼盒/雪球都按这条真实雪面落位，不悬空不被埋 */
 function depthAt(x){
-  var drift = 0.84 + 0.10 * Math.sin(x * 0.011 + 2.1) + 0.06 * Math.sin(x * 0.027 + 0.7);
+  var drift = 0.88 + 0.07 * Math.sin(x * 0.011 + 2.1) + 0.04 * Math.sin(x * 0.027 + 0.7);
   var cx = (x - W / 2) / Math.max(180, W * 0.34);
-  var mound = 0.14 * Math.exp(-cx * cx);
+  var mound = 0.12 * Math.exp(-cx * cx);
   return snowDepth * Math.min(1, drift + mound) + 10;
 }
 function surfY(x){ return H - depthAt(x); }
@@ -4534,11 +4935,10 @@ function spawnBall(){
 function ballY(b){ return surfY(b.x) - b.r * 0.45; }
 
 function drawSnow(t, dt){
-  /* 积雪只在画面最下方堆积成一条雪地：上限取「树根位置」与「底部
-     雪带上限（手机 152px / 桌面 140px，sata5 堆高）」的更小者，
-     并保底 64px——雪堆得更厚、雪面隆得更高，但仍封顶在树根以下
-     不挡树，礼盒落在雪面上也只在屏幕最下方 */
-  MAX_DEPTH = Math.max(64, Math.min(rootCapPx(), innerWidth <= 760 ? 152 : 140));
+  /* 雪地上限取「树根位置」与「画面高约 21.5%」的更小者，并保底
+     90px：底部雪地始终有足够可见高度、雪面与树根衔接，礼盒
+     落在雪面上堆在树下；雪再厚也封顶在树根以下不埋树干。 */
+  MAX_DEPTH = Math.max(90, Math.min(rootCapPx(), Math.max(150, H * 0.215)));
   if (snowDepth > MAX_DEPTH) snowDepth = MAX_DEPTH;
   ctx.clearRect(0, 0, W, H);
   /* 飘落 */
@@ -4828,7 +5228,7 @@ function smLater(fn, ms){ smTimers.push(setTimeout(fn, ms)); }
 var smSnowImg = new Image();
 var smSnowReady = false;
 smSnowImg.onload = function(){ smSnowReady = true; if (smMagicBusy) paintSnowSurface(); };
-smSnowImg.src = 'assets/asset-307f60be4d8a.jpg';
+smSnowImg.src = 'assets/snow-surface.jpg';
 function paintSnowSurface(){
   var c = $('smCanvas'); if (!c) return;
   var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -5285,8 +5685,13 @@ if (btnZoomOut) btnZoomOut.addEventListener('click', function(){ smZoomBy(1 / 1.
 var btnMagic = $('btnSnowMagic');
 if (btnMagic) btnMagic.addEventListener('click', showSnowMagic);
 })();
+
+}; if (window.requestIdleCallback) requestIdleCallback(__run, { timeout: 400 }); else setTimeout(__run, 50); })();
 </script>
 <script>
+/* 推迟到 DOMContentLoaded 之后空闲时执行：场景构建较重，
+   先让启动卡渲染出来、页面先可交互，脚本间顺序保持不变 */
+(function(){ var __run = function(){
 /* ============================================================
    小助手：默认是奶龙站姿抠图，上传照片后整图换成专属小人，
    可一键换回奶龙。点礼盒开出
@@ -5735,14 +6140,19 @@ if (avatarInput) avatarInput.addEventListener('change', function(e){
 var btnReset = $('btnAvatarReset');
 if (btnReset) btnReset.addEventListener('click', function(){
   helper.classList.remove('has-photo');
-  $('helperFaceImg').src = 'assets/asset-09606f0daaa6.png';
+  $('helperFaceImg').src = 'assets/helper-nailoong.png';
   if (avatarURL){ URL.revokeObjectURL(avatarURL); avatarURL = null; }
   talk('换回奶龙小助手啦 💛');
   say('小助手已换回默认的奶龙站姿');
 });
 })();
+
+}; if (window.requestIdleCallback) requestIdleCallback(__run, { timeout: 400 }); else setTimeout(__run, 50); })();
 </script>
 <script>
+/* 推迟到 DOMContentLoaded 之后空闲时执行：场景构建较重，
+   先让启动卡渲染出来、页面先可交互，脚本间顺序保持不变 */
+(function(){ var __run = function(){
 /* 兜底接线：若 3D / 手势库因网络未加载，上面的脚本会中断，
    这里保证入口、文案卡、净屏、文字同步这些基础交互仍然可用。 */
 (function(){
@@ -5758,6 +6168,24 @@ if (btnReset) btnReset.addEventListener('click', function(){
   on('btnCleanPanel', 'click', function(){ document.body.classList.add('clean'); });
   on('btnExitClean', 'click', function(){ document.body.classList.remove('clean'); });
   on('btnCamSkip', 'click', function(){ var t = $('camToast'); if (t) t.classList.remove('show'); });
+  /* 主脚本若因缺库中断，摄像头按钮在这里接上：点了明确报错 + 刷新重试，
+     绝不点了没反应。主脚本正常接线时 window.__camWired 已置位，不重复接。 */
+  if (!window.__camWired){
+    var showLibFail = function(){
+      var missing = (window.__libMissing && window.__libMissing.length)
+        ? window.__libMissing.join('、') : '页面主脚本';
+      var t = $('camToast');
+      if ($('camToastTitle')) $('camToastTitle').textContent = '🧩 组件没加载完整';
+      if ($('camToastText')) $('camToastText').textContent = '没加载出来的是：' + missing + '。点「刷新页面重试」重新加载；还不行就换 Edge / Chrome / Safari 打开。也可以先点「不用摄像头」玩。';
+      if ($('btnCamRetry')) $('btnCamRetry').textContent = '🔄 刷新页面重试';
+      if (t) t.classList.add('show');
+      var steps = $('camSteps');
+      if (steps && steps.children[0]) steps.children[0].classList.add('fail');
+    };
+    on('btnEnterCam', 'click', showLibFail);
+    on('btnCam', 'click', showLibFail);
+    on('btnCamRetry', 'click', function(){ location.reload(); });
+  }
   function sync(){
     var name = ($('toInput') && $('toInput').value.trim()) || '最特别的你';
     if ($('toNameTop')) $('toNameTop').textContent = name;
@@ -5854,8 +6282,13 @@ if (btnReset) btnReset.addEventListener('click', function(){
     on('bgDimRange', 'input', fbShade);
   }
 })();
+
+}; if (window.requestIdleCallback) requestIdleCallback(__run, { timeout: 400 }); else setTimeout(__run, 50); })();
 </script>
 <script>
+/* 推迟到 DOMContentLoaded 之后空闲时执行：场景构建较重，
+   先让启动卡渲染出来、页面先可交互，脚本间顺序保持不变 */
+(function(){ var __run = function(){
 /* ============================================================
    底部提示条：高度不超过雪地 + 缩放键
    雪面高度由积雪脚本逐帧维护（window.__snowSurfaceY）；这里每
@@ -5882,7 +6315,8 @@ if (btnReset) btnReset.addEventListener('click', function(){
       });
       if (top > 0) avail = top;
     }
-    guide.style.maxHeight = Math.max(24, avail - 9) + 'px';
+    /* 雪地变厚后提示条也不跟着长高，封顶 72px 把雪面和礼盒露出来 */
+    guide.style.maxHeight = Math.max(24, Math.min(avail - 9, 72)) + 'px';
     if (mode === 0){
       guide.classList.remove('compact');
       if (guide.scrollHeight > guide.clientHeight + 2) guide.classList.add('compact');
@@ -5899,6 +6333,8 @@ if (btnReset) btnReset.addEventListener('click', function(){
   setInterval(capGuide, 500);
   apply();
 })();
+
+}; if (window.requestIdleCallback) requestIdleCallback(__run, { timeout: 400 }); else setTimeout(__run, 50); })();
 </script>
 </body>
 </html>
