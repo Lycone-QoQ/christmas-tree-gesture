@@ -15,8 +15,6 @@
 <!-- 全部本地化：Three.js / MediaPipe 手势库都在 assets/lib 里，
      字体用系统字体栈，运行时不拉任何境外 CDN，微信/国内网络也能开 -->
 <script src="assets/lib/three.min.js"></script>
-<script src="assets/lib/mediapipe/hands/hands.js"></script>
-<script src="assets/lib/mediapipe/drawing_utils.js"></script>
 <style>
   :root{
     --gold:#f3cf7a; --gold-dim:rgba(243,207,122,.55);
@@ -24,7 +22,7 @@
     --panel:rgba(9,22,48,.80); --panel-line:rgba(243,207,122,.22);
     --red:#e4574d; --green:#39d98a;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box} button{touch-action:manipulation;-webkit-tap-highlight-color:transparent} #btnMusic{min-height:44px}
   html,body{margin:0;height:100%;overflow:hidden;background:#071633;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink)}
   #scene{position:fixed;inset:0;z-index:2}
   #scene canvas{display:block}
@@ -449,7 +447,7 @@
 <div id="loveFinale" aria-hidden="true">
   <div class="love-ring" id="loveRing"></div>
   <div class="love-center">
-    <img id="loveImg" src="assets/love-balloons.png" alt="粉色气球字 LOVE" />
+    <img id="loveImg" src="assets/love-balloons.webp" alt="粉色气球字 LOVE" />
     <div class="love-note">love is all</div>
   </div>
 </div>
@@ -516,7 +514,7 @@
 <div id="helper" role="button" tabindex="0" aria-label="奶龙小助手，双击逗它" title="双击逗逗奶龙">
   <div class="helper-bubble" id="helperBubble"></div>
   <div class="helper-bob">
-    <img class="helper-figure" id="helperFaceImg" src="assets/helper-nailoong.png" alt="奶龙小助手" />
+    <img class="helper-figure" id="helperFaceImg" src="assets/helper-nailoong.webp" alt="奶龙小助手" />
     <div class="helper-carry" id="helperCarry"></div>
   </div>
 </div>
@@ -1029,7 +1027,7 @@
   </div>
 </div>
 
-<audio id="bgmAudio" src="assets/asset-83ecefd93aab.mp3" preload="auto"></audio>
+<audio id="bgmAudio" preload="none"></audio>
 
 <button class="panel-clean-btn" id="btnCleanPanel" title="净屏观赏" aria-label="净屏观赏">🌌 净屏观赏</button>
 <button class="exit-clean" id="btnExitClean">✕ 退出净屏</button>
@@ -1057,8 +1055,6 @@
 (function(){
   var missing = [];
   if (!window.THREE) missing.push('3D 引擎（three.min.js）');
-  if (!window.Hands) missing.push('手势识别库（hands.js）');
-  if (!window.drawConnectors) missing.push('手部描线工具（drawing_utils.js）');
   window.__libMissing = missing;
   var el = document.getElementById('libCheck');
   if (!el) return;
@@ -1070,7 +1066,7 @@
     var btn = document.getElementById('btnLibRetry');
     if (btn) btn.addEventListener('click', function(){ location.reload(); });
   } else {
-    el.textContent = '✓ 本地组件已就绪（3D 引擎 + 手势识别库），点上面按钮即可开摄像头。';
+    el.textContent = '✓ 本地组件已就绪，点上面按钮即可开摄像头（手势库点开时才加载，首屏更快）。';
   }
   /* 早期接线：主体脚本（场景构建）推迟执行期间点按钮也不能没反应。
      在点击手势里立刻请求摄像头（手机要求手势触发），把视频流
@@ -2319,16 +2315,16 @@ function loadSticker(url, w, onReady){
 }
 /* 大件场景装饰：摆在树下/雪地两侧，按大小错落，不挡树身与照片 */
 [
-  { url:'assets/el-gingerhouse.png', x:-4.2, z:0.3,  w:2.7 },
-  { url:'assets/el-frame.png',       x:-5.1, z:-1.7, w:1.7 },
-  { url:'assets/el-car.png',         x:-3.0, z:2.5,  w:2.3 },
-  { url:'assets/el-cake.png',        x:-1.5, z:3.0,  w:1.3 },
-  { url:'assets/el-pudding.png',     x: 1.6, z:3.0,  w:1.5 },
-  { url:'assets/el-parcel.png',      x: 3.0, z:2.5,  w:1.5 },
-  { url:'assets/el-vinyl.png',       x: 4.55, z:2.2, w:1.55 },
-  { url:'assets/el-snowglobe.png',   x: 4.3, z:0.3,  w:2.3 },
-  { url:'assets/el-santa.png',       x: 5.0, z:-1.7, w:2.0 },
-  { url:'assets/el-minitree.png',    x: 3.3, z:-2.1, w:1.25 }
+  { url:'assets/el-gingerhouse.webp', x:-4.2, z:0.3,  w:2.7 },
+  { url:'assets/el-frame.webp',       x:-5.1, z:-1.7, w:1.7 },
+  { url:'assets/el-car.webp',         x:-3.0, z:2.5,  w:2.3 },
+  { url:'assets/el-cake.webp',        x:-1.5, z:3.0,  w:1.3 },
+  { url:'assets/el-pudding.webp',     x: 1.6, z:3.0,  w:1.5 },
+  { url:'assets/el-parcel.webp',      x: 3.0, z:2.5,  w:1.5 },
+  { url:'assets/el-vinyl.webp',       x: 4.55, z:2.2, w:1.55 },
+  { url:'assets/el-snowglobe.webp',   x: 4.3, z:0.3,  w:2.3 },
+  { url:'assets/el-santa.webp',       x: 5.0, z:-1.7, w:2.0 },
+  { url:'assets/el-minitree.webp',    x: 3.3, z:-2.1, w:1.25 }
 ].forEach(function(it){
   loadSticker(it.url, it.w, function(sp, w, h){
     sp.position.set(it.x, h / 2 + 0.03, it.z);
@@ -2337,7 +2333,7 @@ function loadSticker(url, w, onReady){
   });
 });
 /* 顶部横幅 MERRY CHRISTMAS */
-[['assets/el-banner-merry.png', -1.85, 2.3], ['assets/el-banner-christmas.png', 2.05, 3.5]].forEach(function(b, bi){
+[['assets/el-banner-merry.webp', -1.85, 2.3], ['assets/el-banner-christmas.webp', 2.05, 3.5]].forEach(function(b, bi){
   loadSticker(b[0], b[2], function(sp){
     sp.position.set(b[1], 9.7, -1.6);
     sp.userData.phase = bi * 1.7;
@@ -2348,18 +2344,18 @@ function loadSticker(url, w, onReady){
    角度落在 5 张正面照片的空隙与树侧/背面，不遮照片；
    照片挂位（t,a）：(.20,.72) (.31,2.38) (.42,1.55) (.53,2.72) (.63,.48) */
 [
-  { url:'assets/el-bauble.png',      t:0.26, a:1.08, w:0.62 },
-  { url:'assets/el-bow.png',         t:0.37, a:2.02, w:0.62 },
-  { url:'assets/el-envelopes.png',   t:0.48, a:1.02, w:0.68 },
-  { url:'assets/el-stamp.png',       t:0.60, a:2.08, w:0.60 },
-  { url:'assets/el-bauble.png',      t:0.72, a:1.55, w:0.55 },
-  { url:'assets/el-bow.png',         t:0.40, a:0.02, w:0.58 },
-  { url:'assets/el-ginger-small.png',t:0.18, a:1.95, w:0.66 },
-  { url:'assets/el-matchbox.png',    t:0.30, a:3.08, w:0.58 },
-  { url:'assets/el-cocktail.png',    t:0.55, a:3.65, w:0.55 },
-  { url:'assets/el-fireproof.png',   t:0.78, a:2.95, w:0.55 },
-  { url:'assets/el-beigetree.png',   t:0.50, a:4.90, w:0.62 },
-  { url:'assets/el-bow.png',         t:0.66, a:5.60, w:0.55 }
+  { url:'assets/el-bauble.webp',      t:0.26, a:1.08, w:0.62 },
+  { url:'assets/el-bow.webp',         t:0.37, a:2.02, w:0.62 },
+  { url:'assets/el-envelopes.webp',   t:0.48, a:1.02, w:0.68 },
+  { url:'assets/el-stamp.webp',       t:0.60, a:2.08, w:0.60 },
+  { url:'assets/el-bauble.webp',      t:0.72, a:1.55, w:0.55 },
+  { url:'assets/el-bow.webp',         t:0.40, a:0.02, w:0.58 },
+  { url:'assets/el-ginger-small.webp',t:0.18, a:1.95, w:0.66 },
+  { url:'assets/el-matchbox.webp',    t:0.30, a:3.08, w:0.58 },
+  { url:'assets/el-cocktail.webp',    t:0.55, a:3.65, w:0.55 },
+  { url:'assets/el-fireproof.webp',   t:0.78, a:2.95, w:0.55 },
+  { url:'assets/el-beigetree.webp',   t:0.50, a:4.90, w:0.62 },
+  { url:'assets/el-bow.webp',         t:0.66, a:5.60, w:0.55 }
 ].forEach(function(it){
   loadSticker(it.url, it.w, function(sp){
     sp.renderOrder = 1;   // 照片 renderOrder 2，永远压在贴纸之上不被遮
@@ -3496,6 +3492,9 @@ function reflectMusicBtn(){
 }
 function startMusic(){
   if (!bgmAudio) return;
+  if (!bgmAudio.src){ bgmAudio.src = PLAYLIST[trackIdx].src; }
+  musicOn = true; reflectMusicBtn();
+  $('btnMusic').textContent = '🎵 加载中 · ' + PLAYLIST[trackIdx].title;
   var p = bgmAudio.play();
   if (p && p.then){
     p.then(function(){ musicOn = true; reflectMusicBtn(); })
@@ -3518,7 +3517,9 @@ function toggleMusic(){
   if (musicOn){ bgmAudio.pause(); musicOn = false; reflectMusicBtn(); }
   else startMusic();
 }
-$('btnMusic').addEventListener('click', toggleMusic);
+var __musicTapAt=0;
+$('btnMusic').addEventListener('pointerdown', function(e){ __musicTapAt=Date.now(); toggleMusic(); });
+$('btnMusic').addEventListener('click', function(){ if (Date.now()-__musicTapAt>400) toggleMusic(); });
 
 /* ---------------- 音乐列表：点哪首播哪首 ---------------- */
 function playTrack(i){
@@ -3531,6 +3532,8 @@ function playTrack(i){
   } else {
     try { bgmAudio.currentTime = 0; } catch(e){}
   }
+  musicOn = true; reflectMusicBtn();
+  $('btnMusic').textContent = '🎵 加载中 · ' + PLAYLIST[trackIdx].title;
   var p = bgmAudio.play();
   if (p && p.then){
     p.then(function(){ musicOn = true; reflectMusicBtn(); })
@@ -3539,8 +3542,9 @@ function playTrack(i){
 }
 window.__playlistReady = true;
 document.querySelectorAll('#playlist .track').forEach(function(tr){
-  tr.addEventListener('click', function(){ playTrack(parseInt(tr.getAttribute('data-track'), 10) || 0); });
+  tr.addEventListener('pointerdown', function(){ playTrack(parseInt(tr.getAttribute('data-track'), 10) || 0); });
 });
+bgmAudio.addEventListener('playing', function(){ if (musicOn) reflectMusicBtn(); });
 reflectMusicBtn();
 
 /* ---------------- 状态提示 ---------------- */
@@ -4022,10 +4026,19 @@ function stopCamera(){
   setStatus('摄像头已关闭。点「开启摄像头识别」可重新打开', true);
   setGesture('摄像头已关闭', '拖动旋转 · 左侧按钮控制形态', '', 0);
 }
+
+var handsLibPromise=null;
+function loadHandsLib(){
+  if(window.Hands&&window.drawConnectors)return Promise.resolve();
+  if(handsLibPromise)return handsLibPromise;
+  function load(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s);});}
+  handsLibPromise=load('assets/lib/mediapipe/hands/hands.js').then(function(){return load('assets/lib/mediapipe/drawing_utils.js');});
+  return handsLibPromise;
+}
 function ensureHands(){
   if (hands) return hands;
   hands = new window.Hands({ locateFile: function(file){ return 'assets/lib/mediapipe/hands/' + file; } });
-  hands.setOptions({ maxNumHands:1, modelComplexity:1, minDetectionConfidence:0.6, minTrackingConfidence:0.6 });
+  hands.setOptions({ maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.6, minTrackingConfidence:0.6 });
   hands.onResults(function(results){
     if (results && results.multiHandLandmarks && results.multiHandLandmarks.length) markHandSeen();
     if (!camFirstFrame && (camStarting || camStarted)){
@@ -4049,7 +4062,7 @@ function ensureHands(){
 var MODEL_FILES = [
   { name:'hands_solution_simd_wasm_bin.wasm', size: 6050000 },
   { name:'hands_solution_packed_assets.data', size: 4400000 },
-  { name:'hand_landmark_full.tflite', size: 5550000 },
+  { name:'hand_landmark_lite.tflite', size: 2071408 },
   { name:'hands_solution_simd_wasm_bin.js', size: 276000 },
   { name:'hands_solution_packed_assets_loader.js', size: 8400 },
   { name:'hands.binarypb', size: 550 }
@@ -4066,7 +4079,7 @@ function preloadModelFiles(){
     if (pct === lastShown) return; lastShown = pct;
     var mb = (loaded/1048576).toFixed(1), tot = (total/1048576).toFixed(1);
     setStatus('④ 正在下载手势识别模型 ' + pct + '%（' + mb + ' / ' + tot + ' MB，首次下载，之后走缓存）…', true);
-    setGesture('模型下载中 ' + pct + '%', '首次约15MB，下载完自动开始识别；不想等可点「不用摄像头」先玩', '', 0);
+    setGesture('模型下载中 ' + pct + '%', '首次约12MB，下载完自动开始识别；不想等可点「不用摄像头」先玩', '', 0);
   }
   show();
   var stallTimer = setInterval(function(){
@@ -4154,14 +4167,7 @@ function startCamera(){
   if (camStarted){ stopCamera(); return; }
   if (camStarting) return;
   camFailKind = '';
-  /* ① 库就绪自检：缺库直接明示，不装死 */
-  if (!window.Hands){
-    window.__earlyStreamPromise = null;
-    setCamStep('lib', 'fail');
-    camFail(camInfoError('🧩 手势识别库没加载', '本地手势识别库（hands.js）没加载出来，摄像头按钮没法工作。点「刷新页面重试」重新加载；还不行就换 Edge / Chrome / Safari 打开。也可以先点「不用摄像头」玩。', 'lib'), 'lib');
-    return;
-  }
-  setCamStep('lib', 'done');
+  setCamStep('lib', 'doing');
   if (window.isSecureContext === false){
     window.__earlyStreamPromise = null;
     camFail(camInfoError('🔒 不是安全连接', '当前页面不是 HTTPS 安全连接，浏览器不允许开摄像头。请用 https 链接打开本页再试，或先点「不用摄像头」玩。'), 'perm');
@@ -4175,6 +4181,7 @@ function startCamera(){
     return;
   }
   camStarting = true;
+  loadHandsLib().then(function(){ setCamStep('lib','done'); }).catch(function(){});
   preloadModelFiles().catch(function(){ /* 错误在模型阶段统一报 */ });
   camFirstFrame = false; camHandSeen = false; camSendFails = 0;
   var gen = ++camGen;
@@ -4222,7 +4229,7 @@ function startCamera(){
     setCamStep('frame', 'doing');
     setStatus('③ 预览已打开 · ④ 正在加载手势识别模型…', true);
     setGesture('预览已打开', '正在加载手势识别模型…', '', 0);
-    return preloadModelFiles().then(function(){
+    return Promise.all([preloadModelFiles(), loadHandsLib()]).then(function(){
     if (gen !== camGen) return null;
     var h;
     try { h = ensureHands(); }
@@ -6242,7 +6249,7 @@ if (avatarInput) avatarInput.addEventListener('change', function(e){
 var btnReset = $('btnAvatarReset');
 if (btnReset) btnReset.addEventListener('click', function(){
   helper.classList.remove('has-photo');
-  $('helperFaceImg').src = 'assets/helper-nailoong.png';
+  $('helperFaceImg').src = 'assets/helper-nailoong.webp';
   if (avatarURL){ URL.revokeObjectURL(avatarURL); avatarURL = null; }
   talk('换回奶龙小助手啦 💛');
   say('小助手已换回默认的奶龙站姿');
