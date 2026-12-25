@@ -4036,6 +4036,85 @@ function ensureHands(){
   });
   return hands;
 }
+
+/* ---- 模型文件预加载（v55 手机修复）----
+   根因：全精度模型 hand_landmark_full.tflite(5.3MB)+SIMD wasm(5.8MB)
+   +packed_assets.data(4.2MB) 共约15.5MB，手机网络/GitHub Pages 慢时
+   initialize() 无进度无反馈，看起来像一直卡住。
+   修法：先用 fetch 流式预下载并显示 MB/百分比（进 HTTP 缓存，
+   initialize 再读就是本地缓存）；15 秒无任何字节进展判定卡死报错重试；
+   手机总超时放宽到 90 秒但全程有进度。注：modelComplexity:0 需要
+   hand_landmark_lite.tflite，仓库里没有该文件，贸然改 0 会 404 更卡，
+   故保持 1，靠预加载进度+缓存解决。 */
+var MODEL_FILES = [
+  { name:'hands_solution_simd_wasm_bin.wasm', size: 6050000 },
+  { name:'hands_solution_packed_assets.data', size: 4400000 },
+  { name:'hand_landmark_full.tflite', size: 5550000 },
+  { name:'hands_solution_simd_wasm_bin.js', size: 276000 },
+  { name:'hands_solution_packed_assets_loader.js', size: 8400 },
+  { name:'hands.binarypb', size: 550 }
+];
+var modelPreloadPromise = null, modelPreloaded = false;
+function preloadModelFiles(){
+  if (modelPreloaded) return Promise.resolve();
+  if (modelPreloadPromise) return modelPreloadPromise;
+  var total = MODEL_FILES.reduce(function(s,f){ return s+f.size; }, 0);
+  var loaded = 0, lastProgress = Date.now(), lastShown = -1;
+  var t0 = Date.now();
+  function show(){
+    var pct = Math.min(99, Math.floor(loaded/total*100));
+    if (pct === lastShown) return; lastShown = pct;
+    var mb = (loaded/1048576).toFixed(1), tot = (total/1048576).toFixed(1);
+    setStatus('④ 正在下载手势识别模型 ' + pct + '%（' + mb + ' / ' + tot + ' MB，首次下载，之后走缓存）…', true);
+    setGesture('模型下载中 ' + pct + '%', '首次约15MB，下载完自动开始识别；不想等可点「不用摄像头」先玩', '', 0);
+  }
+  show();
+  var stallTimer = setInterval(function(){
+    if (Date.now() - lastProgress > 15000){
+      clearInterval(stallTimer);
+      if (modelPreloadPromise) modelPreloadPromise = null;
+      /* 触发下方 race 的拒绝：用全局钩子 */
+      if (window.__modelStallReject) window.__modelStallReject();
+    }
+  }, 1000);
+  var chain = Promise.resolve();
+  MODEL_FILES.forEach(function(f){
+    chain = chain.then(function(){
+      return fetch('assets/lib/mediapipe/hands/' + f.name, { cache:'force-cache' }).then(function(resp){
+        if (!resp.ok) throw new Error(f.name + ' HTTP ' + resp.status);
+        if (!resp.body || !resp.body.getReader){
+          return resp.arrayBuffer().then(function(buf){ loaded += buf.byteLength; lastProgress = Date.now(); show(); });
+        }
+        var reader = resp.body.getReader();
+        function pump(){
+          return reader.read().then(function(r){
+            if (r.done) return;
+            loaded += r.value.byteLength; lastProgress = Date.now(); show();
+            return pump();
+          });
+        }
+        return pump();
+      });
+    });
+  });
+  modelPreloadPromise = Promise.race([
+    chain.then(function(){
+      clearInterval(stallTimer); modelPreloaded = true; modelPreloadPromise = null;
+      setStatus('④ 模型文件下载完成（' + Math.round((Date.now()-t0)/1000) + ' 秒），正在启动识别…', true);
+    }),
+    new Promise(function(_, reject){
+      window.__modelStallReject = function(){
+        reject(camInfoError('🧩 模型下载卡住了', '手势模型下载 15 秒没有任何进展（网络太慢或被拦）。换个网络或点「重试摄像头」再试（已下载部分走缓存，不用从头来）；微信里打开的请改用 Safari / Chrome。也可以先点「不用摄像头」玩，按钮手势都能用。'));
+      };
+      setTimeout(function(){
+        clearInterval(stallTimer);
+        reject(camInfoError('🧩 模型下载超时', '手势模型下载超过 ' + (IS_MOBILE ? 90 : 60) + ' 秒还没完成。点「重试摄像头」继续（已下载部分走缓存）；还不行换 Wi-Fi，或先点「不用摄像头」玩。'));
+      }, IS_MOBILE ? 90000 : 60000);
+    })
+  ]).catch(function(e){ modelPreloadPromise = null; throw e; });
+  return modelPreloadPromise;
+}
+
 /* 请求视频流：前置摄像头优先；约束不满足时逐级放宽重试。
    权限被拒/被占用不重试，避免连环弹窗。只由点击手势同步调用。 */
 function requestStream(){
@@ -4096,6 +4175,7 @@ function startCamera(){
     return;
   }
   camStarting = true;
+  preloadModelFiles().catch(function(){ /* 错误在模型阶段统一报 */ });
   camFirstFrame = false; camHandSeen = false; camSendFails = 0;
   var gen = ++camGen;
   hideCamToast();
@@ -4140,21 +4220,31 @@ function startCamera(){
   }).then(function(){
     if (gen !== camGen) return null;
     setCamStep('frame', 'doing');
-    setStatus('③ 预览已打开 · ④ 正在加载手势识别模型（本地文件，首次稍等几秒）…', true);
+    setStatus('③ 预览已打开 · ④ 正在加载手势识别模型…', true);
     setGesture('预览已打开', '正在加载手势识别模型…', '', 0);
+    return preloadModelFiles().then(function(){
+    if (gen !== camGen) return null;
     var h;
     try { h = ensureHands(); }
     catch(e){ hands = null; throw camInfoError('🧩 手势模型启动失败', '手势识别模型没启动起来。点「重试摄像头」再试一次；还不行刷新页面，或先点「不用摄像头」玩。'); }
+    var initT0 = Date.now();
+    var tick = setInterval(function(){
+      var s = Math.round((Date.now()-initT0)/1000);
+      setStatus('④ 模型文件已就绪，正在启动识别…已等 ' + s + ' 秒', true);
+      setGesture('模型启动中', '已等 ' + s + ' 秒，手机首次启动慢一点', '', 0);
+    }, 1000);
     var initPromise = (h.initialize ? h.initialize() : Promise.resolve());
     return Promise.race([
       initPromise,
       new Promise(function(_, reject){
-        setTimeout(function(){ reject(camInfoError('🧩 手势模型加载超时', '手势识别模型加载太久没完成（本地模型文件没读出来）。点「重试摄像头」再试；还不行刷新页面，或先点「不用摄像头」玩。')); }, 30000);
+        setTimeout(function(){ reject(camInfoError('🧩 手势模型启动超时', '模型文件已下载，但启动超过 ' + (IS_MOBILE ? 45 : 30) + ' 秒没完成（手机性能或浏览器兼容问题）。点「重试摄像头」再试；微信里打开的请改用 Safari / Chrome；或先点「不用摄像头」玩。')); }, IS_MOBILE ? 45000 : 30000);
       })
-    ]).catch(function(e){
+    ]).then(function(r){ clearInterval(tick); return r; }, function(e){ clearInterval(tick); throw e; })
+    .catch(function(e){
       hands = null;
       if (e && e.__camInfo) throw e;
       throw camInfoError('🧩 手势模型加载失败', '摄像头预览正常，但手势模型没加载起来' + (e && e.message ? '（' + String(e.message).slice(0, 80) + '）' : '') + '。点「重试摄像头」再试一次；还不行刷新页面，或先点「不用摄像头」玩。');
+    });
     });
   }).then(function(){
     if (gen !== camGen) return;
@@ -4172,7 +4262,12 @@ function startCamera(){
       requestAnimationFrame(pump);
       if (sending || !hands || video.readyState < 2 || !video.videoWidth) return;
       sending = true;
-      hands.send({ image: video }).then(function(){
+      var sendImg = video;
+      if (IS_MOBILE){
+        if (!window.__sendCanvas){ window.__sendCanvas = document.createElement('canvas'); window.__sendCanvas.width = 320; window.__sendCanvas.height = 240; }
+        try { window.__sendCanvas.getContext('2d').drawImage(video, 0, 0, 320, 240); sendImg = window.__sendCanvas; } catch(e){}
+      }
+      hands.send({ image: sendImg }).then(function(){
         sending = false; camSendFails = 0;
         if (camFirstFrame) clearTimeout(firstFrameTimer);
       }, function(){
