@@ -120,10 +120,10 @@
 
   /* ---------- 净屏模式 ---------- */
   body.clean .panel,body.clean .topbar,body.clean .guide,body.clean .cam-wrap{opacity:0;pointer-events:none}
-  .exit-clean{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:13;display:none;min-height:34px;padding:6px 13px;font-size:12.5px;font-weight:700;background:rgba(6,22,17,.85);border:1px solid var(--gold);color:#ffe9b0;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .exit-clean{position:fixed;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));z-index:13;display:none;min-height:34px;padding:6px 13px;font-size:12.5px;font-weight:700;background:rgba(6,22,17,.85);border:1px solid var(--gold);color:#ffe9b0;box-shadow:0 8px 20px rgba(0,0,0,.5)}
   body.clean .exit-clean{display:inline-flex}
-  /* 净屏入口：固定在屏幕右下角，小尺寸，不遮挡圣诞树；进入净屏后自动隐藏，只留退出按钮 */
-  .panel-clean-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:34px;padding:6px 13px;justify-content:center;border-radius:999px;background:linear-gradient(180deg,#f6d789,#dfae4e);color:#2a1c05;border:1px solid rgba(255,233,176,.85);font-size:12.5px;font-weight:800;letter-spacing:.04em;line-height:1;z-index:12;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  /* 净屏入口：右下角上移，避开下方 Netlify 徽章与雪地提示条，小尺寸不遮树；进入净屏后自动隐藏，只留同位置退出按钮 */
+  .panel-clean-btn{position:fixed;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));min-height:34px;padding:6px 13px;justify-content:center;border-radius:999px;background:linear-gradient(180deg,#f6d789,#dfae4e);color:#2a1c05;border:1px solid rgba(255,233,176,.85);font-size:12.5px;font-weight:800;letter-spacing:.04em;line-height:1;z-index:12;box-shadow:0 6px 16px rgba(0,0,0,.4)}
   .panel-clean-btn:hover{background:linear-gradient(180deg,#ffe49a,#eec25e)}
   body.clean .panel-clean-btn,body.gated .panel-clean-btn{display:none}
   /* 面板右上角的收起键（— / ＋）：点一下把控制台收成一条，像窗口最小化 */
@@ -414,7 +414,7 @@
   @media (prefers-reduced-motion:reduce){ .helper-bob,.tgo{animation:none} }
 
   @media (max-width:760px){
-    .panel{left:10px;right:10px;top:auto;bottom:76px;width:auto;max-height:42dvh;padding:13px}
+    .panel{left:10px;right:10px;top:auto;bottom:98px;width:auto;max-height:42dvh;padding:13px}
     .cam-wrap{width:128px;top:12px;right:12px}
     .cam-box{width:128px;height:96px}
     .topbar{padding:12px 12px 0}
@@ -422,8 +422,8 @@
     .cam-tag{display:none}
     .guide{display:none}
     #guideToggle{display:none}
-    .panel-clean-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
-    .exit-clean{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+    .panel-clean-btn{right:12px;bottom:calc(54px + env(safe-area-inset-bottom));min-height:40px;padding:8px 15px}
+    .exit-clean{right:12px;bottom:calc(54px + env(safe-area-inset-bottom));min-height:40px;padding:8px 15px}
     #camToast{top:64px}
     /* 手机启动卡贴在雪面之上并压矮：下方露出约 13.5dvh 雪带，卡片不往上盖树 */
     .gate{padding:32px 10px calc(13.5dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
