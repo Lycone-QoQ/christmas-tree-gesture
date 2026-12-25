@@ -366,7 +366,7 @@
 
   /* ---------- 小助手（奶龙站姿抠图，抱挂饰爬梯挂树） ---------- */
   #ornLayer{position:fixed;inset:0;z-index:4;pointer-events:none}
-  .tgo{position:absolute;width:54px;height:62px;margin:-31px 0 0 -27px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 7px 10px rgba(0,0,0,.45));animation:tgoPop .5s cubic-bezier(.2,1.6,.4,1),tgoSway 3.4s ease-in-out .5s infinite;transform-origin:50% 2px}
+  .tgo{position:absolute;width:38px;height:44px;margin:-22px 0 0 -19px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 7px 10px rgba(0,0,0,.45));animation:tgoPop .5s cubic-bezier(.2,1.6,.4,1),tgoSway 3.4s ease-in-out .5s infinite;transform-origin:50% 2px}
   .tgo svg{width:100%;height:100%;display:block;overflow:visible}
   @keyframes tgoPop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
   @keyframes tgoSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
@@ -386,13 +386,13 @@
   @keyframes helperBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   .helper-figure{display:block;height:118px;width:auto;max-width:76px;margin:0 auto;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
   #helper.has-photo .helper-figure{width:76px;object-fit:cover;border-radius:20px;border:2px solid rgba(243,207,122,.65)}
-  .helper-carry{position:absolute;right:-20px;top:40px;width:38px;height:44px;opacity:0;transform:scale(.4) rotate(-14deg);transition:opacity .25s,transform .25s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));z-index:4}
+  .helper-carry{position:absolute;right:-16px;top:42px;width:30px;height:35px;opacity:0;transform:scale(.4) rotate(-14deg);transition:opacity .25s,transform .25s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));z-index:4}
   .helper-carry svg{width:100%;height:100%;display:block;overflow:visible}
   #helper.carrying .helper-carry{opacity:1;transform:scale(1) rotate(0deg)}
   .helper-bubble{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.8);background:rgba(8,26,20,.92);border:1px solid var(--gold-dim);color:#ffe9b0;font-size:12px;padding:6px 11px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:5}
   .helper-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
   /* 挂饰外层：位置/缩放由脚本每帧按树的世界矩阵投影驱动（绑定树坐标系） */
-  .tgo-wrap{position:absolute;left:0;top:0;width:54px;height:62px;margin:-31px 0 0 -27px;will-change:transform,opacity;pointer-events:none}
+  .tgo-wrap{position:absolute;left:0;top:0;width:38px;height:44px;margin:-22px 0 0 -19px;will-change:transform,opacity;pointer-events:none;transition:opacity .35s ease}
   .tgo-wrap .tgo{margin:0}
   /* 梯子：按参考图配色——红色两侧竖杆 + 绿色横档的木梯，斜靠在树旁 */
   .ladder{position:absolute;width:48px;pointer-events:none;opacity:0;transform-origin:50% 100%;transition:opacity .45s ease;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));z-index:1}
@@ -1363,7 +1363,7 @@ var garlandPts = [], garlandCols = [];
 var garlandGeo = new THREE.BufferGeometry();
 garlandGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(garlandPts), 3));
 garlandGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(garlandCols), 3));
-var garland = new THREE.Points(garlandGeo, new THREE.PointsMaterial({ size:0.19, map:softTex, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending }));
+var garland = new THREE.Points(garlandGeo, new THREE.PointsMaterial({ size:0.15, map:softTex, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending }));
 treeGroup.add(garland);
 
 /* --- 彩色圆球挂饰：参考图挂满整树的红/蓝/粉/紫/金/青大彩球——
@@ -1373,9 +1373,9 @@ treeGroup.add(garland);
 var ornamentGroup = new THREE.Group(); treeGroup.add(ornamentGroup);
 var ornGeo = new THREE.SphereGeometry(0.135, 18, 14);
 var ornCapGeo = new THREE.CylinderGeometry(0.038, 0.05, 0.06, 10);
-var ornCapMat = new THREE.MeshStandardMaterial({ color:0xd9a441, metalness:1.0, roughness:0.32, envMap:envMap, envMapIntensity:1.0 });
+var ornCapMat = new THREE.MeshStandardMaterial({ color:0xd9a441, metalness:1.0, roughness:0.32, envMap:envMap, envMapIntensity:1.0, transparent:true });
 var ornMats = [0xe23b2e, 0x2f7fe8, 0xff7ab0, 0x8a5cf6, 0xffc93c, 0x1fc8c0, 0xff8a4d, 0xf2f4f8].map(function(hex){
-  return new THREE.MeshStandardMaterial({ color:hex, roughness:0.18, metalness:0.35, emissive:hex, emissiveIntensity:0.20, envMap:envMap, envMapIntensity:0.85 });
+  return new THREE.MeshStandardMaterial({ color:hex, roughness:0.18, metalness:0.35, emissive:hex, emissiveIntensity:0.20, envMap:envMap, envMapIntensity:0.85, transparent:true });
 });
 var ornBalls = [];
 for (var oi=0; oi<118; oi++){
@@ -1385,11 +1385,11 @@ for (var oi=0; oi<118; oi++){
   var oa = oi * 2.39996 + (Math.random() - 0.5) * 0.55;
   var ball = new THREE.Mesh(ornGeo, ornMats[oi % ornMats.length]);
   ball.position.set(Math.cos(oa)*orad, oy, Math.sin(oa)*orad);
-  var bs = (1.45 - ot * 0.75) * (0.78 + Math.random()*0.5);   // 下大上小
+  var bs = (1.45 - ot * 0.75) * (0.78 + Math.random()*0.5) * 0.70;   // 下大上小；整体缩小三成不抢树不挡照片
   ball.scale.set(bs, bs, bs);
   ball.userData.bs = bs;
   var cap = new THREE.Mesh(ornCapGeo, ornCapMat);
-  cap.position.y = 0.145;
+  cap.position.y = 0.145;   // 挂帽随球缩放
   ball.add(cap);
   ornamentGroup.add(ball);
   ornBalls.push(ball);
@@ -2340,22 +2340,22 @@ function loadSticker(url, w, onReady){
     scene.add(sp); bannerSprites.push(sp);
   });
 });
-/* 小件挂饰：贴在树锥面上，尺寸小于拍立得照片（0.63），
+/* 小件挂饰：贴在树锥面上，尺寸明显小于拍立得照片（0.63），约其六成，不抢树不挡照片，
    角度落在 5 张正面照片的空隙与树侧/背面，不遮照片；
    照片挂位（t,a）：(.20,.72) (.31,2.38) (.42,1.55) (.53,2.72) (.63,.48) */
 [
-  { url:'assets/el-bauble.webp',      t:0.26, a:1.08, w:0.62 },
-  { url:'assets/el-bow.webp',         t:0.37, a:2.02, w:0.62 },
-  { url:'assets/el-envelopes.webp',   t:0.48, a:1.02, w:0.68 },
-  { url:'assets/el-stamp.webp',       t:0.60, a:2.08, w:0.60 },
-  { url:'assets/el-bauble.webp',      t:0.72, a:1.55, w:0.55 },
-  { url:'assets/el-bow.webp',         t:0.40, a:0.02, w:0.58 },
-  { url:'assets/el-ginger-small.webp',t:0.18, a:1.95, w:0.66 },
-  { url:'assets/el-matchbox.webp',    t:0.30, a:3.08, w:0.58 },
-  { url:'assets/el-cocktail.webp',    t:0.55, a:3.65, w:0.55 },
-  { url:'assets/el-fireproof.webp',   t:0.78, a:2.95, w:0.55 },
-  { url:'assets/el-beigetree.webp',   t:0.50, a:4.90, w:0.62 },
-  { url:'assets/el-bow.webp',         t:0.66, a:5.60, w:0.55 }
+  { url:'assets/el-bauble.webp',      t:0.26, a:1.08, w:0.38 },
+  { url:'assets/el-bow.webp',         t:0.37, a:2.02, w:0.38 },
+  { url:'assets/el-envelopes.webp',   t:0.48, a:1.02, w:0.42 },
+  { url:'assets/el-stamp.webp',       t:0.60, a:2.08, w:0.37 },
+  { url:'assets/el-bauble.webp',      t:0.72, a:1.55, w:0.34 },
+  { url:'assets/el-bow.webp',         t:0.40, a:0.02, w:0.36 },
+  { url:'assets/el-ginger-small.webp',t:0.18, a:1.95, w:0.41 },
+  { url:'assets/el-matchbox.webp',    t:0.30, a:3.08, w:0.36 },
+  { url:'assets/el-cocktail.webp',    t:0.55, a:3.65, w:0.34 },
+  { url:'assets/el-fireproof.webp',   t:0.78, a:2.95, w:0.34 },
+  { url:'assets/el-beigetree.webp',   t:0.50, a:4.90, w:0.38 },
+  { url:'assets/el-bow.webp',         t:0.66, a:5.60, w:0.34 }
 ].forEach(function(it){
   loadSticker(it.url, it.w, function(sp){
     sp.renderOrder = 1;   // 照片 renderOrder 2，永远压在贴纸之上不被遮
@@ -2366,7 +2366,7 @@ function loadSticker(url, w, onReady){
     var sc = [Math.sin(ph) * Math.cos(th) * sr, Math.cos(ph) * sr * 0.8 + 4.2, Math.sin(ph) * Math.sin(th) * sr];
     sp.position.set(tp[0], tp[1], tp[2]);
     stickerGroup.add(sp);
-    stickerSprites.push({ sp:sp, tree:tp, scat:sc, phase:Math.random() * 6.28 });
+    stickerSprites.push({ sp:sp, tree:tp, scat:sc, phase:Math.random() * 6.28, bw:sp.scale.x, bh:sp.scale.y });
   });
 });
 
@@ -2402,7 +2402,7 @@ function hangPhoto(img, source, slot){
   g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(125, 7, 2.6, 0, 6.29); g.fill();
   var tex = new THREE.CanvasTexture(cv);
   var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true }));
-  sp.renderOrder = 2;   // 照片在贴纸挂饰之上，不被小件遮住
+  sp.renderOrder = 2;   // 照片在贴纸挂饰之上；放大看时升到 10 且关深度测试，绝不被装饰挡住
   var idx = (typeof slot === 'number') ? slot : photoSprites.length;
   var tt, aa;
   if (idx < PHOTO_SLOTS.length){ tt = PHOTO_SLOTS[idx][0]; aa = PHOTO_SLOTS[idx][1]; }
@@ -2482,18 +2482,22 @@ function togglePhotoZoom(){
   setStatus('比 OK（食指和大拇指捏合）识别成功 👌 第 ' + (photoZoom.idx + 1) + ' / ' + photoSprites.length + ' 张照片放大到面前，再比 OK（食指和大拇指捏合）一次挂回', true);
 }
 function resetPhotoZoom(){
-  if (photoZoom.sp){ var hs = photoZoom.sp.userData.homeScale; photoZoom.sp.position.copy(photoZoom.sp.userData.home); photoZoom.sp.scale.set(hs,hs,1); photoZoom.sp.material.rotation = 0; }
+  if (photoZoom.sp){ var hs = photoZoom.sp.userData.homeScale; photoZoom.sp.position.copy(photoZoom.sp.userData.home); photoZoom.sp.scale.set(hs,hs,1); photoZoom.sp.material.rotation = 0; photoZoom.sp.renderOrder = 2; photoZoom.sp.material.depthTest = true; }
   photoZoom.sp = null; photoZoom.mode = 'idle';
+  window.__photoZooming = false;   // 装饰品恢复正常大小与不透明
 }
 /* 每帧驱动照片位置：未选中的在原位轻轻浮动，选中的飞向画面前方 */
 var photoFrontWorld = null;
 function updatePhotos(t, hf){
   photoGroup.visible = (bloom < 0.55 && hf < 0.5) || photoZoom.mode !== 'idle';
+  /* 看照片（放大中/展示中）时通知各装饰层让开淡出；挂回（out）即开始恢复 */
+  window.__photoZooming = (photoZoom.mode === 'in' || photoZoom.mode === 'shown');
   if (!photoFrontWorld) photoFrontWorld = new THREE.Vector3();
   var now = performance.now();
   for (var i = 0; i < photoSprites.length; i++){
     var sp = photoSprites[i], home = sp.userData.home;
     if (sp === photoZoom.sp && photoZoom.mode !== 'idle'){
+      sp.renderOrder = 10; sp.material.depthTest = false;   // 放大照片永远在最前，不被任何装饰遮挡
       var dur = photoZoom.mode === 'out' ? 650 : 950;
       var k = Math.min(1, (now - photoZoom.t0) / dur);
       var e = 1 - Math.pow(1 - k, 3);                    // easeOutCubic
@@ -2516,6 +2520,7 @@ function updatePhotos(t, hf){
       /* 飞来时转一整圈落定，停稳后小幅摇摆；挂回时反向转回去 */
       sp.material.rotation = (1 - e) * Math.PI * 2 + (photoZoom.mode === 'shown' ? Math.sin(t * 1.4) * 0.045 : 0);
     } else {
+      sp.renderOrder = 2; sp.material.depthTest = true;
       sp.position.set(home.x, home.y + Math.sin(t * 1.6 + sp.userData.phase) * 0.055, home.z);
       sp.material.rotation = Math.sin(t * 1.1 + sp.userData.phase) * 0.06;
     }
@@ -2695,6 +2700,7 @@ window.__bgWired = true;
 
 /* ---------------- 状态与手势控制量 ---------------- */
 var bloom = 0, bloomTarget = 0;              // 0 聚拢 / 1 散开
+var decorYield = 0;                          // 看照片时装饰让位程度 0–1（淡出+缩小）
 var rotY = 0, rotTarget = 0, spinVel = 0;
 var treeScale = 1, scaleTarget = 1;
 var lightMode = 0;
@@ -3258,12 +3264,19 @@ function animate(){
   lightPoints.material.size = 0.25 + 0.04*Math.sin(t*3.1) + hf*heartBeat*0.07;
   /* 树的造型装饰随散开/聚拢平滑隐现：张掌时金珠链渐隐、彩球缩小
      溶进粒子星云、树顶星淡出；握拳聚拢时全部随树回来 */
+  /* 看照片让位：放大/展示时装饰平滑淡出缩小，挂回后平滑恢复 */
+  var yieldTarget = window.__photoZooming ? 1 : 0;
+  decorYield += (yieldTarget - decorYield) * 0.10;
+  if (Math.abs(yieldTarget - decorYield) < 0.002) decorYield = yieldTarget;
   var decorK = Math.max(0, 1 - bloom * 1.45) * (1 - hf);
-  garland.material.opacity = decorK * (0.78 + 0.22*Math.sin(t*2.2));
+  garland.material.opacity = decorK * (0.78 + 0.22*Math.sin(t*2.2)) * (1 - 0.85 * decorYield);
   garland.visible = decorK > 0.02;
   ornamentGroup.visible = bloom < 0.92 && hf < 0.5;
   if (ornamentGroup.visible){
-    var ballK = Math.max(0.05, 1 - bloom * 0.85);
+    var ballK = Math.max(0.05, 1 - bloom * 0.85) * (1 - 0.45 * decorYield);
+    var ballOp = 1 - 0.78 * decorYield;
+    ornCapMat.opacity = ballOp;
+    for (var om = 0; om < ornMats.length; om++) ornMats[om].opacity = ballOp;
     for (var ob = 0; ob < ornBalls.length; ob++){
       var obs = ornBalls[ob].userData.bs * ballK;
       ornBalls[ob].scale.set(obs, obs, obs);
@@ -3311,12 +3324,15 @@ function animate(){
       st.tree[2] + (st.scat[2] - st.tree[2]) * bloom
     );
     st.sp.material.rotation = Math.sin(t * 1.2 + st.phase) * 0.07;
+    st.sp.material.opacity = 1 - 0.90 * decorYield;              // 看照片时贴纸挂饰淡出让开
+    var stk = 1 - 0.35 * decorYield;
+    if (st.bw) st.sp.scale.set(st.bw * stk, st.bh * stk, 1);
   }
   for (var bi2 = 0; bi2 < bannerSprites.length; bi2++){
     bannerSprites[bi2].material.rotation = Math.sin(t * 0.8 + bannerSprites[bi2].userData.phase) * 0.045;
   }
   /* 雪地大件 + 顶部横幅：散开/比心时随装饰一起淡出隐去，聚拢回来 */
-  var decorFade = Math.max(0, 1 - bloom * 1.8) * (1 - hf);
+  var decorFade = Math.max(0, 1 - bloom * 1.8) * (1 - hf) * (1 - 0.78 * decorYield);   // 看照片时雪地大件/横幅也淡出，不挡照片
   for (var gi = 0; gi < groundSprites.length; gi++){
     groundSprites[gi].sp.material.opacity = decorFade;
     groundSprites[gi].sp.visible = decorFade > 0.02;
@@ -6076,6 +6092,7 @@ var ornIdx = 0, orns = [];                     // {wrap, local}
 var ornTicking = false;
 function ornTransform(p){
   var sc = Math.max(0.22, Math.min(2.8, p.pxUnit * 0.74 / 62));
+  if (window.__photoZooming) sc *= 0.55;   // 看照片时挂饰缩小让开
   return 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
 }
 function tickOrnaments(){
@@ -6087,6 +6104,7 @@ function tickOrnaments(){
     if (!p) continue;
     o.wrap.style.transform = ornTransform(p);
     var op = p.depth > 0 ? 1 : Math.max(0.08, 1 + p.depth * 0.55);   // 转到背面变淡
+    if (window.__photoZooming) op *= 0.12;                             // 看照片时挂饰淡出，绝不挡照片
     if (bloom > 0.55) op = 0;                                          // 散开时隐藏（同贴纸挂饰）
     o.wrap.style.opacity = op.toFixed(2);
   }
